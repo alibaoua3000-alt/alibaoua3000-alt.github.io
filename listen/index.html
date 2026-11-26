@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعد الاستماع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#14212b;--muted:#6b7a86;--line:#dbe4ea;--pri:#0f4c5c;--pri2:#156f80;--acc:#f2a541;--soft:#e3eef2;--ok:#1f9d6b;--danger:#c0392b;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Noto Naskh Arabic",serif;font-size:16.5px;line-height:1.75;-webkit-text-size-adjust:100%;padding-bottom:90px}
+h1,h2,h3,h4,button,.btn,.chip,label,summary,.kufi,.pill,.tab,.num{font-family:"Noto Kufi Arabic",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 20px}
+.hero{margin:0 -14px 14px;padding:20px 18px 22px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#1b8a9c 0%,#0f4c5c 45%,#0a2f3a 100%);border-radius:0 0 28px 28px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(15,76,92,.3)}
+.hero::before{content:"";position:absolute;left:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:26px solid rgba(242,165,65,.18)}
+.hero::after{content:"🎧";position:absolute;left:18px;bottom:6px;font-size:64px;opacity:.15}
+.hero .in{position:relative}
+.hero h1{margin:0;font-size:21px}.hero p{margin:4px 0 0;opacity:.9;font-size:14px}
+.back{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:5px 12px;font-size:13px;cursor:pointer;margin-bottom:8px}
+button,.btn{border:0;border-radius:13px;padding:11px 15px;font-size:14.5px;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;text-decoration:none}
+button:active,.btn:active{transform:scale(.97)} button:disabled{opacity:.45}
+.acc{background:var(--acc);color:#2b1d05}.soft{background:var(--soft);color:var(--pri)}.ghost{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}.danger{background:#fff;color:var(--danger);border:1.5px solid #f0c9c4}
+.sm{padding:6px 11px;font-size:13px;border-radius:10px}.full{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 3px 12px rgba(10,47,58,.05)}
+.muted{color:var(--muted);font-size:13.5px}.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+label{display:block;font-size:13px;color:var(--pri);margin:12px 0 5px;font-weight:700}
+input,select,textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--pri2)}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:1 1 auto}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border-radius:20px;padding:6px 12px;font-size:13px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);white-space:nowrap}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri2),var(--acc))}
+.ser{display:flex;gap:12px;align-items:center;cursor:pointer}
+.ser .cv{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;flex:0 0 auto}
+.ser h3{margin:0;font-size:15.5px;line-height:1.5}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;text-align:center;padding:10px 4px}
+.stat b{display:block;font-family:"Noto Kufi Arabic";font-size:18px;color:var(--pri)}.stat span{font-size:11.5px;color:var(--muted)}
+table.sp{width:100%;border-collapse:collapse;font-size:14.5px}
+table.sp th{font-family:"Noto Kufi Arabic";font-size:12px;color:var(--muted);text-align:right;padding:4px;border-bottom:1px solid var(--line)}
+table.sp td{padding:6px 4px;border-bottom:1px dashed var(--line)}
+table.sp tr.on td{background:#fff6e6;font-weight:700}
+.les{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.les:last-child{border-bottom:0}
+.les .num{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--pri);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent}
+.les.done .num{background:var(--ok);color:#fff}
+.les.cur .num{border-color:var(--acc)}
+.les .t{flex:1;min-width:0;cursor:pointer}
+.les .t b{font-weight:600;font-size:15px;display:block;line-height:1.5}
+.les.done .t b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.2)}
+.les .d{font-family:"Noto Kufi Arabic";font-size:12px;color:var(--muted)}
+.les .go{flex:0 0 auto;background:var(--soft);color:var(--pri);border-radius:10px;padding:6px 9px;font-size:14px}
+.pbar{height:4px;border-radius:3px;background:var(--soft);margin-top:4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+.navbar{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(10,47,58,.97);backdrop-filter:blur(8px);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.navbar .in{display:flex;max-width:760px;width:100%}
+.tab{flex:1;background:none;color:#9fb6bf;display:flex;flex-direction:column;align-items:center;padding:6px 2px;font-size:11.5px;border-radius:12px;font-weight:500}
+.tab .i{font-size:20px;line-height:1.2}.tab.on{color:var(--acc);background:rgba(255,255,255,.06)}
+.modal{position:fixed;inset:0;background:rgba(5,25,32,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 6px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#0a2f3a;color:#fff;padding:10px 18px;border-radius:14px;font-family:"Noto Kufi Arabic";font-size:14px;z-index:200;max-width:90%;text-align:center}
+.err{background:#fdecea;border:1px solid #f2c4bd;color:#8a2a20;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.warn{background:#fff6e5;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:14px}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--pri);font-weight:700;font-size:14px}
+.spin{text-align:center;padding:60px 0;color:var(--muted);font-family:"Noto Kufi Arabic"}
+.wird{background:linear-gradient(135deg,#0f4c5c,#156f80);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px}
+.wird h3{margin:0 0 6px;font-size:16px}.wird .muted{color:#cfe3e8}
+.wird .les{border-color:rgba(255,255,255,.15)}.wird .les .num{background:rgba(255,255,255,.15);color:#fff}.wird .les .d{color:#cfe3e8}.wird .les .go{background:rgba(255,255,255,.15);color:#fff}
+.days{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px}
+.days div{flex:1;background:linear-gradient(180deg,var(--acc),#f6c67c);border-radius:6px 6px 2px 2px;min-height:2px;position:relative}
+.days div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9.5px;color:var(--muted);font-family:"Noto Kufi Arabic"}
+.prev{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px}
+.prev .les{padding:6px 8px}
+/* المشغّل */
+#player{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:19;display:none;justify-content:center;padding:0 8px}
+#player.show{display:flex}
+#player .in{max-width:744px;width:100%;background:#0a2f3a;color:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#player .tt{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player input[type=range]{padding:0;height:22px;background:none;border:0}
+#player button{background:rgba(255,255,255,.12);padding:6px 10px;font-size:14px;border-radius:10px}
+#player .pp{background:var(--acc);color:#2b1d05;font-size:18px;padding:6px 16px}
+#ytWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin-bottom:8px;background:#000;display:none}
+#ytWrap.on{display:block}#ytWrap.mini{aspect-ratio:auto;height:110px}
+#ytWrap iframe{position:absolute;inset:0;width:100%;height:100%}
+#probeBox{position:fixed;left:-400px;top:0;width:200px;height:200px;opacity:.01;pointer-events:none}
+#player .tm{font-family:"Noto Kufi Arabic";font-size:11.5px;color:#cfe3e8}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="spin">جارٍ التحميل…</div></div>
+<div id="player"><div class="in">
+  <div id="ytWrap"><div id="yt"></div></div>
+  <div class="row"><div class="tt grow" id="plT">—</div><button id="plX" class="sm">✕</button></div>
+  <input type="range" id="plSeek" min="0" max="1000" value="0">
+  <div class="row" style="justify-content:space-between"><span class="tm" id="plCur">0:00</span><span class="tm" id="plLeft">-0:00</span></div>
+  <div class="row" style="justify-content:center;margin-top:4px">
+    <button id="plB30">-٣٠</button><button id="plB15">-١٥</button><button id="plP" class="pp">▶</button><button id="plF15">+١٥</button><button id="plF30">+٣٠</button>
+    <button id="plSp">١×</button><button id="plSl">⏲</button><button id="plV">🎬</button></div>
+</div></div>
+<audio id="aud" preload="metadata"></audio>
+<div id="probeBox"><div id="probe"></div></div>
+<nav class="navbar"><div class="in" id="nav"></div></nav>
+<div id="modalRoot"></div>
+<input type="file" id="fileIn" accept="audio/*,video/*" multiple hidden>
+<input type="file" id="importIn" accept=".json" hidden>
+<script>
+"use strict";
+/* ========= أدوات ========= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>(p||'')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const toLatin=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const SPEEDS=[1,1.25,1.5,1.75,2,2.25,2.5,2.75,3];
+const COLORS=['#0f4c5c','#7b3f8c','#b5651d','#1f6f43','#8c2f39','#2d4b8e','#5b6b2a','#a14a76'];
+const ICONS=['📚','🎧','🕌','📖','🌙','✒️','🧭','💎'];
+function toast(m,ms=2400){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
+async function copyText(x){ try{ await navigator.clipboard.writeText(x); return true; }catch(e){ return false; } }
+function secs(t){ const m=toLatin(t).match(/(\d+)(?::(\d+))?(?::(\d+))?/); if(!m) return NaN; return [m[1],m[2],m[3]].filter(x=>x!==undefined).map(Number).reduce((a,b)=>a*60+b,0); }
+function hms(s){ s=Math.max(0,Math.round(s||0)); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0'); return h?`${h}:${p(m)}:${p(x)}`:`${m}:${p(x)}`; }
+function words(s){ s=Math.max(0,Math.round(s||0)); const h=Math.floor(s/3600),m=Math.round(s%3600/60); if(!h) return `${AR(m)} دقيقة`; if(h>=48&&false) return ''; return `${AR(h)} س${m?` ${AR(m)} د`:''}`; }
+function daysWords(d){ if(d<=0) return 'اليوم'; if(d===1) return 'يوم واحد'; if(d===2) return 'يومان'; if(d<=10) return `${AR(d)} أيام`; return `${AR(d)} يومًا`; }
+const spLabel=v=>AR(String(v))+'×';
+const todayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmtDate=d=>d.toLocaleDateString('ar-DZ-u-nu-arab',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function ytId(u){ const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([A-Za-z0-9_-]{11})/); return m?m[1]:null; }
+function linkAt(url,pos){ const id=ytId(url); if(id) return `https://www.youtube.com/watch?v=${id}${pos>5?`&t=${Math.floor(pos)}s`:''}`; return url; }
+
+/* ========= استخراج المدد من نص ملصوق ========= */
+const DUR_RE=/(?<![\d:])(?:\d{1,2}:)?\d{1,2}:\d{2}(?![\d:])/;
+const JUNK=/(views|مشاهدة|مشاهدات|watched|ago|منذ|subscribe|اشترك|Now playing|يتم التشغيل|•|^\d+$|^#?\d+\s*$)/i;
+const WD_H=/(\d+)\s*(?:ساعة|ساعات|hours?|hr?s?)\b|ساعتان|ساعتين/i, WD_M=/(\d+)\s*(?:دقيقة|دقائق|دقيقه|mins?|minutes?)/i;
+function wordDur(L){ const h=L.match(WD_H), m=L.match(WD_M); if(!h&&!m) return null; const hv=h?(h[1]?+h[1]:2):0, mv=m?+m[1]:0; let rest=L; if(h) rest=rest.replace(h[0],''); if(m) rest=rest.replace(m[0],''); return {sec:hv*3600+mv*60,rest:rest.replace(/(^|\s)و(\s|$)/g,' ').trim()}; }
+function parseList(text){
+  text=toLatin(text); const lines=text.split(/\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean); const out=[];
+  const hasDur=l=>DUR_RE.test(l)||!!wordDur(l);
+  const clean=t=>t.replace(/^[\s\-–—|:.،,()\[\]]+|[\s\-–—|:.،,()\[\]]+$/g,'');
+  const titleOk=l=>l&&l.length>=4&&!hasDur(l)&&!JUNK.test(l);
+  for(let i=0;i<lines.length;i++){
+    const L=lines[i]; let m=L.match(DUR_RE), sec=NaN, rest='';
+    if(m){ sec=secs(m[0]); rest=clean(L.replace(m[0],'')); }
+    else { const w=wordDur(L); if(w){ sec=w.sec; rest=clean(w.rest); } }
+    if(isNaN(sec)||sec<=0) continue;
+    const prev=out[out.length-1]; if(prev&&prev.sec===sec&&prev.line===i-1&&!rest){ prev.line=i; continue; }
+    let title=titleOk(rest)?rest:'';
+    if(!title){ for(let k=i+1;k<=i+4&&k<lines.length;k++){ const N=lines[k]; const dm=N.match(DUR_RE);
+        if(dm&&secs(dm[0])===sec&&!clean(N.replace(dm[0],''))) continue;   // المدة نفسها مكرّرة
+        if(JUNK.test(N)) continue; if(hasDur(N)) break; if(titleOk(N)){ title=N; break; } } }
+    if(!title&&i>0&&titleOk(lines[i-1])&&!out.some(x=>x.title===lines[i-1])) title=lines[i-1];
+    out.push({title,sec,line:i});
+  }
+  return out.map((x,i)=>({title:x.title||`الدرس ${i+1}`,sec:x.sec}));
+}
+function tryJSON(t){ try{ return JSON.parse(t); }catch(e){} try{ return JSON.parse(t.replace(/,\s*([\]}])/g,'$1')); }catch(e){} return null; }
+function extractJSON(raw){ const txt=String(raw||''); const f=[...txt.matchAll(/```[a-zA-Z]*\s*([\s\S]*?)```/g)].map(m=>m[1]); let b=f.length?f.sort((a,c)=>c.length-a.length)[0]:txt;
+  const a=b.indexOf('['),c=b.indexOf('{'); if(a<0&&c<0) return null; b=b.slice((a>=0&&(c<0||a<c))?a:c); return tryJSON(b); }
+
+/* ========= التخزين ========= */
+const LS='listen_helper_v1';
+const Store={mode:'local',db:null,uid:null,dl:null,
+  async init(){ if(!(window.claude&&typeof window.claude.use==='function')) return; const wt=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+    try{ const [db,user,dl]=await Promise.all([wt(claude.use('db'),11000).catch(()=>null),wt(claude.use('user'),11000).catch(()=>null),wt(claude.use('downloads'),11000).catch(()=>null)]);
+      this.dl=dl; if(db&&user){ const id=await user.id(); if(id){ this.db=db; this.uid=id; this.mode='cloud'; } } }catch(e){} },
+  local(){ try{ return JSON.parse(localStorage.getItem(LS))||{s:{},log:{},prefs:{}}; }catch(e){ return {s:{},log:{},prefs:{}}; } },
+  saveLocal(o){ try{ localStorage.setItem(LS,JSON.stringify(o)); }catch(e){ toast('تعذّر الحفظ'); } },
+  col(){ return this.db.collection('data/users/'+this.uid); },
+  async retry(fn){ try{ return await fn(); }catch(e){ if(e&&e.code==='unavailable'){ await new Promise(r=>setTimeout(r,700)); return await fn(); } throw e; } },
+  clean:o=>JSON.parse(JSON.stringify(o)),
+  async load(){ if(this.mode==='cloud'){ const s=await this.retry(()=>this.col().get()); const out={s:{},log:{},prefs:{}};
+      s.docs.forEach(d=>{ if(d.id.startsWith('ser-')) out.s[d.id]={...d.data(),id:d.id}; else if(d.id==='log') out.log=d.data().days||{}; else if(d.id==='prefs') out.prefs=d.data()||{}; }); return out; }
+    return this.local(); },
+  async saveSer(x){ if(this.mode==='cloud'){ await this.retry(()=>this.col().doc(x.id).set(this.clean(x))); return; } const o=this.local(); o.s[x.id]=x; this.saveLocal(o); },
+  async delSer(id){ if(this.mode==='cloud'){ await this.retry(()=>this.col().doc(id).delete()); return; } const o=this.local(); delete o.s[id]; this.saveLocal(o); },
+  async saveLog(days){ if(this.mode==='cloud'){ await this.retry(()=>this.col().doc('log').set({days})); return; } const o=this.local(); o.log=days; this.saveLocal(o); },
+  async savePrefs(p){ if(this.mode==='cloud'){ await this.retry(()=>this.col().doc('prefs').set(this.clean(p))); return; } const o=this.local(); o.prefs=p; this.saveLocal(o); }
+};
+
+/* ========= الحالة ========= */
+const D={s:{},log:{},prefs:{speed:1.5,daily:60}};
+const S={view:'home',cur:null,calc:{items:[],speed:1.5}};
+const P=()=>D.prefs;
+const serList=()=>Object.values(D.s).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+async function saveSer(x){ x.updatedAt=Date.now(); D.s[x.id]=x; try{ await Store.saveSer(x); }catch(e){ toast('تعذّر الحفظ'); } }
+let logT; function addLog(sec){ const k=todayKey(); D.log[k]=Math.round((D.log[k]||0)+sec); clearTimeout(logT); logT=setTimeout(()=>Store.saveLog(D.log).catch(()=>{}),1500); }
+async function savePrefs(){ try{ await Store.savePrefs(D.prefs); }catch(e){} }
+
+/* ========= حسابات ========= */
+const totalSec=s=>s.lessons.reduce((a,l)=>a+(l.sec||0),0);
+const doneSec=s=>s.lessons.reduce((a,l)=>a+(l.done?(l.sec||0):Math.min(l.pos||0,l.sec||0)),0);
+const speedOf=s=>s.speed||P().speed||1;
+const dailyOf=s=>s.daily||P().daily||60;
+function plan(s){ const sp=speedOf(s), rem=(totalSec(s)-doneSec(s))/sp, daily=dailyOf(s)*60; const days=rem<=0?0:Math.ceil(rem/daily); const end=new Date(); end.setDate(end.getDate()+Math.max(0,days-1)); return {rem,days,end,sp}; }
+function nextLessons(s,budget){ const out=[]; let acc=0; const sp=speedOf(s); for(const l of s.lessons){ if(l.done) continue; out.push(l); acc+=((l.sec||0)-(l.pos||0))/sp; if(acc>=budget) break; } return out; }
+function streak(){ let n=0; const d=new Date(); if(!(D.log[todayKey(d)]>0)) d.setDate(d.getDate()-1); while(D.log[todayKey(d)]>0){ n++; d.setDate(d.getDate()-1); } return n; }
+
+/* ========= الملاحة ========= */
+const TABS=[['home','📚','سلاسلي'],['today','🌅','وِرد اليوم'],['calc','🧮','الحاسبة'],['stats','📊','إنجازي']];
+function renderNav(){ $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="tab ${S.view===k||(k==='home'&&S.view==='ser')?'on':''}" data-nav="${k}"><span class="i">${i}</span>${l}</button>`).join(''); $$('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav)); }
+function go(v,arg){ S.view=v; renderNav(); scrollTo(0,0); ({home,today,calc,stats,ser:openSer})[v](arg); }
+const hero=(t,p,back)=>`<div class="hero"><div class="in">${back?`<button class="back" id="bk">→ ${back}</button>`:''}<h1>${t}</h1>${p?`<p>${p}</p>`:''}</div></div>`;
+
+/* ========= سلاسلي ========= */
+function serCard(s){ const T=totalSec(s),dn=doneSec(s),pc=T?Math.round(dn/T*100):0,pl=plan(s),c=COLORS[s.color||0];
+  return `<div class="card ser" data-open="${s.id}"><div class="cv" style="background:linear-gradient(135deg,${c},${c}cc)">${ICONS[s.icon||0]}</div><div style="flex:1;min-width:0">
+    <h3>${esc(s.title)}</h3><div class="muted">${s.sheikh?esc(s.sheikh)+' · ':''}${AR(s.lessons.length)} درسًا · ${words(T)}</div>
+    <div class="bar" style="margin-top:6px"><i style="width:${pc}%"></i></div>
+    <div class="muted" style="margin-top:3px">${pc>=100?'✅ أتممتها':`${AR(pc)}٪ · الباقي ${words(pl.rem)} بسرعة ${spLabel(pl.sp)}`}</div></div></div>`; }
+function home(){
+  const L=serList(), all=L.reduce((a,s)=>a+totalSec(s),0), rem=L.reduce((a,s)=>a+(totalSec(s)-doneSec(s))/speedOf(s),0);
+  $('#app').innerHTML=hero('🎧 مساعد الاستماع','سلاسلك العلمية: مدتها بكل السرعات، وخطتك اليومية، وتقدّمك')+`
+    <div class="big3"><div class="stat"><b>${AR(L.length)}</b><span>سلسلة</span></div><div class="stat"><b>${words(all)}</b><span>المجموع</span></div><div class="stat"><b>${words(rem)}</b><span>الباقي بسرعتك</span></div></div>
+    <button class="acc full" id="nw" style="margin:12px 0;font-size:16px;padding:14px">＋ سلسلة جديدة</button>
+    ${L.map(serCard).join('')||'<div class="card empty">لا سلاسل بعد.<br>أضف سلسلة، ثم الصق قائمة دروسها أو أضف ملفاتك الصوتية.</div>'}
+    <div class="card"><div class="muted">مكان الحفظ: ${Store.mode==='cloud'?'☁️ في حسابك، يظهر على كل أجهزتك':'📱 في هذا الهاتف (سفاري). خذ نسخة احتياطية من حين لآخر.'}</div>
+      <div class="actions"><button class="soft sm" id="bk1">⬇️ نسخة احتياطية</button><button class="soft sm" id="im1">⬆️ استيراد</button></div></div>`;
+  $('#nw').onclick=()=>editSer(null);
+  $$('[data-open]').forEach(el=>el.onclick=()=>go('ser',el.dataset.open));
+  $('#bk1').onclick=backup; $('#im1').onclick=()=>$('#importIn').click();
+}
+function editSer(s){
+  const x=s||{title:'',sheikh:'',url:'',color:Math.floor(Math.random()*COLORS.length),icon:0};
+  modal(`<h3>${s?'تعديل السلسلة':'＋ سلسلة جديدة'}</h3>
+    <label>اسم السلسلة</label><input id="eT" value="${esc(x.title)}" placeholder="مثل: شرح الأربعين النووية">
+    <label>الشيخ (اختياري)</label><input id="eS" value="${esc(x.sheikh||'')}">
+    <label>رابط قائمة التشغيل أو الموقع (اختياري)</label><input id="eU" dir="ltr" value="${esc(x.url||'')}" placeholder="https://youtube.com/playlist?list=...">
+    <label>اللون والأيقونة</label><div class="chips">${COLORS.map((c,i)=>`<span class="chip ${i===x.color?'on':''}" data-col="${i}" style="background:${c};border-color:${c};width:34px;height:34px;padding:0"></span>`).join('')}</div>
+    <div class="chips" style="margin-top:6px">${ICONS.map((c,i)=>`<span class="chip ${i===x.icon?'on':''}" data-ic="${i}" style="font-size:18px">${c}</span>`).join('')}</div>
+    <div class="actions"><button id="eOk">${s?'حفظ':'إنشاء'}</button><button class="soft" id="eNo">إلغاء</button></div>`);
+  $$('[data-col]').forEach(el=>el.onclick=()=>{ x.color=+el.dataset.col; $$('[data-col]').forEach(y=>y.classList.toggle('on',y===el)); });
+  $$('[data-ic]').forEach(el=>el.onclick=()=>{ x.icon=+el.dataset.ic; $$('[data-ic]').forEach(y=>y.classList.toggle('on',y===el)); });
+  $('#eNo').onclick=closeModal;
+  $('#eOk').onclick=async()=>{ const t=$('#eT').value.trim(); if(!t){ toast('اكتب اسم السلسلة'); return; }
+    const o=s||{id:uid('ser-'),lessons:[],createdAt:Date.now()}; o.title=t; o.sheikh=$('#eS').value.trim(); o.url=$('#eU').value.trim(); o.color=x.color; o.icon=x.icon;
+    await saveSer(o); closeModal(); go('ser',o.id); if(!s) setTimeout(()=>addLessons(o),300); };
+}
+
+/* ========= صفحة السلسلة ========= */
+function openSer(id){
+  const s=D.s[id]; if(!s){ go('home'); return; } S.cur=s;
+  const T=totalSec(s),dn=doneSec(s),sp=speedOf(s),pl=plan(s),pc=T?Math.round(dn/T*100):0, nd=s.lessons.filter(l=>l.done).length;
+  const curIdx=s.lessons.findIndex(l=>!l.done);
+  $('#app').innerHTML=hero(`${ICONS[s.icon||0]} ${esc(s.title)}`,`${s.sheikh?esc(s.sheikh)+' · ':''}${AR(s.lessons.length)} درسًا · ${words(T)} · ${AR(pc)}٪`,'سلاسلي')+`
+    <div class="big3"><div class="stat"><b>${AR(nd)}/${AR(s.lessons.length)}</b><span>دروس منتهية</span></div><div class="stat"><b>${words(pl.rem)}</b><span>الباقي بسرعة ${spLabel(sp)}</span></div><div class="stat"><b>${pl.days?daysWords(pl.days):'—'}</b><span>بخطتك اليومية</span></div></div>
+    <div class="card"><b class="kufi" style="font-size:14px">⚡ سرعتك في هذه السلسلة</b>
+      <div class="chips" style="margin-top:6px">${SPEEDS.map(v=>`<span class="chip ${v===sp?'on':''}" data-sp="${v}">${spLabel(v)}</span>`).join('')}</div>
+      <details style="margin-top:10px" open><summary>⏱ المدة بكل السرعات</summary>
+        <table class="sp" style="margin-top:6px"><tr><th>السرعة</th><th>السلسلة كاملة</th><th>الباقي</th><th>الأيام (${AR(dailyOf(s))} د يوميًّا)</th></tr>
+        ${SPEEDS.map(v=>{ const r=(T-dn)/v; return `<tr class="${v===sp?'on':''}"><td>${spLabel(v)}</td><td>${words(T/v)}</td><td>${words(r)}</td><td>${r>0?daysWords(Math.ceil(r/(dailyOf(s)*60))):'✅'}</td></tr>`; }).join('')}</table></details></div>
+    <div class="card"><b class="kufi" style="font-size:14px">📅 خطتي</b>
+      <div class="row" style="margin-top:8px"><span class="muted">أستمع يوميًّا</span>${[15,30,45,60,90,120].map(v=>`<span class="chip ${v===dailyOf(s)?'on':''}" data-dl="${v}">${AR(v)} د</span>`).join('')}</div>
+      <div class="warn" style="margin-top:10px">${pl.rem>0?`تُنهي السلسلة بعد <b>${daysWords(pl.days)}</b> — يوم <b>${fmtDate(pl.end)}</b> إن شاء الله، بسرعة ${spLabel(sp)}.`:'✅ أتممت هذه السلسلة، بارك الله فيك.'}</div>
+      <label>أو اختر يوم الختم الذي تريده</label><div class="row"><input type="date" id="tgt" class="grow" value="${s.target||''}"><button class="soft sm" id="tgtGo">احسب</button></div><div class="muted" id="tgtR" style="margin-top:4px"></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><b class="kufi" style="font-size:14px">🎧 الدروس</b>
+      <div class="row"><button class="acc sm" id="add">＋ إضافة دروس</button>${s.url?`<a class="btn soft sm" href="${esc(s.url)}" target="_blank" rel="noopener">↗ القائمة</a>`:''}</div></div>
+      ${s.lessons.length?`<div class="row" style="margin:8px 0"><input id="lq" class="grow" placeholder="🔍 ابحث في الدروس…"><button class="soft sm" id="hideDone">${s.hideDone?'إظهار المنتهية':'إخفاء المنتهية'}</button></div>`:''}
+      <div id="ll">${s.lessons.length?'':'<div class="empty">لا دروس بعد. اضغط «＋ إضافة دروس».</div>'}</div></div>
+    <div class="card"><div class="actions"><button class="soft sm" id="edS">✏️ تعديل السلسلة</button><button class="soft sm" id="cpS">📋 نسخ القائمة</button><button class="soft sm" id="rst">↺ تصفير التقدّم</button><button class="danger sm" id="delS">🗑 حذف</button></div></div>`;
+  $('#bk').onclick=()=>go('home');
+  $$('[data-sp]').forEach(el=>el.onclick=async()=>{ s.speed=+el.dataset.sp; await saveSer(s); openSer(s.id); });
+  $$('[data-dl]').forEach(el=>el.onclick=async()=>{ s.daily=+el.dataset.dl; await saveSer(s); openSer(s.id); });
+  $('#tgtGo').onclick=async()=>{ const v=$('#tgt').value; if(!v) return; s.target=v; await saveSer(s); const days=Math.max(1,Math.ceil((new Date(v)-new Date(todayKey()))/864e5)+1); const r=(T-dn)/sp;
+    $('#tgtR').innerHTML=r<=0?'أتممتها.':`لتختم في ${daysWords(days)} تحتاج <b>${AR(Math.ceil(r/60/days))} دقيقة يوميًّا</b> بسرعة ${spLabel(sp)}، أو ${AR(Math.ceil((T-dn)/2/60/days))} دقيقة بسرعة ${spLabel(2)}.`; };
+  if(s.target) $('#tgtGo').click();
+  $('#add').onclick=()=>addLessons(s);
+  $('#edS').onclick=()=>editSer(s);
+  $('#cpS').onclick=async()=>{ const t=`${s.title}${s.sheikh?' — '+s.sheikh:''}\n`+s.lessons.map((l,i)=>`${i+1}. ${l.title} (${hms(l.sec)})${l.done?' ✓':''}`).join('\n')+`\n\nالمجموع: ${hms(T)}`; (await copyText(t))&&toast('نُسخت القائمة ✓'); };
+  $('#rst').onclick=()=>confirmBox('تصفير تقدّمك في هذه السلسلة؟',async()=>{ s.lessons.forEach(l=>{ l.done=false; l.pos=0; }); await saveSer(s); openSer(s.id); });
+  $('#delS').onclick=()=>confirmBox(`حذف سلسلة «${s.title}»؟`,async()=>{ delete D.s[s.id]; await Store.delSer(s.id).catch(()=>{}); go('home'); });
+  if($('#hideDone')) $('#hideDone').onclick=async()=>{ s.hideDone=!s.hideDone; await saveSer(s); openSer(s.id); };
+  const drawL=()=>{ const q=($('#lq')?.value||'').trim(); const h=s.lessons.map((l,i)=>({l,i})).filter(({l})=>(!s.hideDone||!l.done)&&(!q||l.title.includes(q)));
+    $('#ll').innerHTML=h.map(({l,i})=>lessonRow(s,l,i,i===curIdx)).join('')||(s.lessons.length?'<div class="empty">لا نتائج.</div>':$('#ll').innerHTML); bindLessons(s); };
+  if(s.lessons.length){ $('#lq').oninput=drawL; drawL(); }
+}
+function lessonRow(s,l,i,cur){ const pp=l.sec&&l.pos&&!l.done?Math.min(100,Math.round(l.pos/l.sec*100)):0, sp=speedOf(s);
+  return `<div class="les ${l.done?'done':''} ${cur?'cur':''}"><span class="num" data-done="${i}">${l.done?'✓':AR(i+1)}</span>
+    <div class="t" data-les="${i}"><b>${esc(l.title)}</b><span class="d">${hms(l.sec)} · بسرعتك ${hms((l.sec||0)/sp)}${l.notes?' · 📝':''}${l.file?' · 🎵':''}</span>${pp?`<div class="pbar"><i style="width:${pp}%"></i></div>`:''}</div>
+    ${(l.file||ytId(l.url))?`<button class="go" data-play="${i}">▶</button>`:l.url?`<a class="go" href="${esc(linkAt(l.url,l.pos))}" target="_blank" rel="noopener">▶</a>`:''}</div>`; }
+function bindLessons(s){
+  $$('[data-done]').forEach(el=>el.onclick=async e=>{ e.stopPropagation(); const l=s.lessons[+el.dataset.done]; l.done=!l.done;
+    if(l.done){ addLog(((l.sec||0)-(l.pos||0))/speedOf(s)); l.pos=0; toast(nextMsg(s)); } await saveSer(s); openSer(s.id); });
+  $$('[data-les]').forEach(el=>el.onclick=()=>lessonSheet(s,+el.dataset.les));
+  $$('[data-play]').forEach(el=>el.onclick=()=>playLesson(s,+el.dataset.play));
+}
+function nextMsg(s){ const n=s.lessons.filter(l=>l.done).length; const T=s.lessons.length; if(n===T) return '🎉 أتممت السلسلة كاملة! بارك الله فيك'; return `✓ أحسنت! بقي ${AR(T-n)} درسًا`; }
+function lessonSheet(s,i){
+  const l=s.lessons[i];
+  modal(`<h3>الدرس ${AR(i+1)}</h3><label>العنوان</label><input id="lT" value="${esc(l.title)}">
+    <div class="row"><div class="grow"><label>المدة</label><input id="lD" dir="ltr" value="${hms(l.sec)}"></div><div class="grow"><label>وصلتُ إلى</label><input id="lP" dir="ltr" value="${l.pos?hms(l.pos):''}" placeholder="مثل 23:10"></div></div>
+    <label>الرابط</label><input id="lU" dir="ltr" value="${esc(l.url||'')}" placeholder="https://...">
+    <label>📝 فوائدي وملاحظاتي على الدرس</label><textarea id="lN" style="min-height:120px">${esc(l.notes||'')}</textarea>
+    <div class="actions"><button id="lS">حفظ</button>${ytId(l.url)||l.file?`<button class="ghost" id="lPlay">▶ تشغيل ${l.pos?'من حيث وقفت':''}</button>`:''}${l.url?`<a class="btn soft" href="${esc(linkAt(l.url,l.pos))}" target="_blank" rel="noopener">↗ في يوتيوب</a>`:''}</div>
+    <div class="actions"><button class="soft sm" id="lUp">⬆ تقديم</button><button class="soft sm" id="lDn">⬇ تأخير</button><button class="soft sm" id="lTill">✓ أنهيتُ إلى هنا</button><button class="danger sm" id="lX">حذف</button></div>`);
+  $('#lS').onclick=async()=>{ l.title=$('#lT').value.trim()||l.title; const d=secs($('#lD').value); if(!isNaN(d)) l.sec=d; const p=secs($('#lP').value); l.pos=isNaN(p)?0:Math.min(p,l.sec||p); l.url=$('#lU').value.trim(); l.notes=$('#lN').value; await saveSer(s); closeModal(); openSer(s.id); };
+  if($('#lPlay')) $('#lPlay').onclick=()=>{ closeModal(); playLesson(s,i); };
+  $('#lUp').onclick=async()=>{ if(i>0){ [s.lessons[i-1],s.lessons[i]]=[s.lessons[i],s.lessons[i-1]]; await saveSer(s); closeModal(); openSer(s.id); } };
+  $('#lDn').onclick=async()=>{ if(i<s.lessons.length-1){ [s.lessons[i+1],s.lessons[i]]=[s.lessons[i],s.lessons[i+1]]; await saveSer(s); closeModal(); openSer(s.id); } };
+  $('#lTill').onclick=async()=>{ let add=0; s.lessons.forEach((x,k)=>{ if(k<=i&&!x.done){ add+=((x.sec||0)-(x.pos||0)); x.done=true; x.pos=0; } }); addLog(add/speedOf(s)); await saveSer(s); closeModal(); openSer(s.id); toast(nextMsg(s)); };
+  $('#lX').onclick=()=>confirmBox('حذف هذا الدرس؟',async()=>{ s.lessons.splice(i,1); await saveSer(s); openSer(s.id); });
+}
+
+/* ========= إضافة الدروس ========= */
+function geminiPrompt(url){ return `هذا رابط قائمة تشغيل (أو صفحة دروس): ${url||'[ضع الرابط هنا]'}
+أعطني كل المقاطع فيها بالترتيب، مع المدة الدقيقة لكل مقطع ورابطه.
+لا تخترع مقطعًا ولا مدة؛ وإن لم تستطع الوصول إلى القائمة فقل ذلك صراحة.
+أخرج النتيجة في كتلة كود واحدة بصيغة JSON فقط:
+[{"t":"عنوان الدرس","d":"1:02:33","url":"https://www.youtube.com/watch?v=..."}]`; }
+function addLessons(s){
+  let tab='yt', prev=[];
+  const draw=()=>{ modal(`<h3>＋ إضافة دروس إلى «${esc(s.title)}»</h3>
+    <div class="chips" style="margin-bottom:8px">${[['yt','▶️ من يوتيوب'],['paste','📋 لصق قائمة'],['files','🎵 ملفات صوتية'],['gem','✨ عبر جيميناي'],['one','✍️ درس واحد']].map(([k,v])=>`<span class="chip ${tab===k?'on':''}" data-tb="${k}">${v}</span>`).join('')}</div>
+    ${tab==='yt'?`<div class="muted">الصق رابط <b>قائمة التشغيل</b> من يوتيوب (زر «مشاركة» ← «نسخ الرابط»)، أو روابط مقاطع، كل رابط في سطر. فأجلب لك عناوين الدروس ومددها تلقائيًّا.</div>
+      <textarea id="yT" dir="ltr" placeholder="https://youtube.com/playlist?list=..." style="margin-top:8px;min-height:90px">${esc(s.url&&/list=/.test(s.url)?s.url:'')}</textarea><button class="acc full" id="yGo" style="margin-top:8px">▶️ اجلب الدروس</button><div class="muted" id="yPr" style="margin-top:6px"></div>`:''}
+    ${tab==='paste'?`<div class="muted">الصق هنا نصًّا فيه المدد، وأنا أستخرج الدروس ومددها تلقائيًّا. يصلح:<br>• نص قائمة تشغيل يوتيوب منسوخًا من الحاسوب (تحديد الكل ثم نسخ).<br>• قائمة من موقع دروس فيها المدد.<br>• أو اكتب سطرًا لكل درس، مثل: «الدرس الأول 45:20» أو «1:02:10».</div>
+      <textarea id="pT" placeholder="الصق هنا…" style="margin-top:8px"></textarea><button class="soft full" id="pGo" style="margin-top:8px">🔍 استخرج الدروس</button>`:''}
+    ${tab==='files'?`<div class="muted">اختر ملفاتك الصوتية (mp3، m4a…) من «الملفات»، فأقرأ مدة كل ملف، وتستمع إليها هنا بالسرعة التي تريد. الملفات لا تُرفع إلى أي مكان؛ وإن أغلقت التطبيق فاخترها مرة أخرى للاستماع.</div><button class="acc full" id="fPick" style="margin-top:10px">🎵 اختر الملفات</button>`:''}
+    ${tab==='gem'?`<div class="muted">جيميناي قد يستطيع قراءة قائمة تشغيل يوتيوب. انسخ الأمر، والصقه في جيميناي، ثم الصق الكود هنا.<b> راجع العدد والمجموع بعدها</b>، فقد يخطئ.</div>
+      <label>رابط القائمة</label><input id="gU" dir="ltr" value="${esc(s.url||'')}"><div class="actions"><button class="acc" id="gC">📋 انسخ الأمر</button><a class="btn ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ افتح جيميناي</a></div>
+      <textarea id="gP" placeholder="الصق كود جيميناي هنا…" style="margin-top:8px"></textarea><button class="soft full" id="gGo" style="margin-top:8px">🔍 اقرأ الكود</button>`:''}
+    ${tab==='one'?`<label>العنوان</label><input id="oT" placeholder="الدرس ${AR(s.lessons.length+1)}"><div class="row"><div class="grow"><label>المدة</label><input id="oD" dir="ltr" placeholder="مثل 52:30 أو 1:10:00"></div></div><label>الرابط (اختياري)</label><input id="oU" dir="ltr" placeholder="https://..."><button class="acc full" id="oOk" style="margin-top:10px">إضافة</button>`:''}
+    <div id="pv"></div><button class="soft full" id="aX" style="margin-top:10px">إغلاق</button>`);
+    $$('[data-tb]').forEach(el=>el.onclick=()=>{ tab=el.dataset.tb; prev=[]; draw(); });
+    $('#aX').onclick=()=>{ closeModal(); openSer(s.id); };
+    if($('#yGo')) $('#yGo').onclick=async()=>{ const t=$('#yT').value.trim(); if(!t){ toast('الصق الرابط أولًا'); return; } $('#yGo').disabled=true;
+      try{ prev=await ytFetch(t,(k,n)=>$('#yPr').textContent=`جارٍ جلب الدرس ${AR(k)} من ${AR(n)}…`); $('#yPr').textContent=''; if(!s.url&&/list=/.test(t)){ s.url=t.split(/\s+/)[0]; } showPrev(); }
+      catch(e){ $('#pv').innerHTML=`<div class="err">${esc(e.message)}</div>`; } $('#yGo').disabled=false; };
+    if($('#pGo')) $('#pGo').onclick=()=>{ prev=parseList($('#pT').value); showPrev(); };
+    if($('#gC')) $('#gC').onclick=async()=>{ (await copyText(geminiPrompt($('#gU').value.trim())))?toast('نُسخ الأمر ✓'):toast('تعذّر النسخ'); };
+    if($('#gGo')) $('#gGo').onclick=()=>{ const d=extractJSON($('#gP').value); const arr=Array.isArray(d)?d:(d?.items||d?.videos||[]); prev=arr.map(x=>({title:String(x.t||x.title||'').trim(),sec:secs(x.d||x.duration||''),url:String(x.url||'').trim()})).filter(x=>x.sec>0); if(!prev.length){ $('#pv').innerHTML='<div class="err">لم أجد دروسًا بمدد في الكود.</div>'; return; } showPrev(); };
+    if($('#fPick')) $('#fPick').onclick=()=>{ const fi=$('#fileIn'); fi.onchange=async()=>{ const fl=[...fi.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})); fi.value=''; if(!fl.length) return; $('#pv').innerHTML='<div class="muted" style="margin-top:8px">جارٍ قراءة المدد…</div>';
+      prev=[]; for(const f of fl){ const d=await fileDur(f); prev.push({title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),sec:d,file:f.name,_f:f}); } showPrev(); }; fi.click(); };
+    if($('#oOk')) $('#oOk').onclick=async()=>{ const d=secs($('#oD').value); if(isNaN(d)||d<=0){ toast('اكتب المدة مثل 45:00'); return; } s.lessons.push({id:uid('l'),title:$('#oT').value.trim()||`الدرس ${s.lessons.length+1}`,sec:d,url:$('#oU').value.trim(),done:false,pos:0}); await saveSer(s); toast('أُضيف ✓'); draw(); };
+  };
+  const showPrev=()=>{ if(!prev.length){ $('#pv').innerHTML='<div class="err">لم أجد مددًا في النص. تأكّد أن فيه أوقاتًا مثل 45:20 أو 1:02:33.</div>'; return; }
+    const T=prev.reduce((a,x)=>a+x.sec,0), z=prev.filter(x=>!x.sec).length;
+    $('#pv').innerHTML=`<div class="warn" style="margin-top:10px">وجدتُ <b>${AR(prev.length)}</b> درسًا، مجموعها <b>${hms(T)}</b> (${words(T)}).${z?` ولم أعرف مدة ${AR(z)} منها؛ ستُعرف تلقائيًّا حين تشغّلها.`:''} راجع العدد، وصحّح العناوين لاحقًا بالضغط على الدرس.</div>
+      <div class="prev">${prev.map((x,i)=>`<div class="les"><span class="num">${AR(i+1)}</span><div class="t"><b>${esc(x.title)}</b><span class="d">${x.sec?hms(x.sec):'—'}</span></div><button class="go" data-rm="${i}">✕</button></div>`).join('')}</div>
+      <button class="acc full" id="pAdd" style="margin-top:10px">＋ أضف ${AR(prev.length)} درسًا إلى السلسلة</button>`;
+    $$('[data-rm]').forEach(b=>b.onclick=()=>{ prev.splice(+b.dataset.rm,1); showPrev(); });
+    $('#pAdd').onclick=async()=>{ prev.forEach(x=>{ const l={id:uid('l'),title:x.title,sec:x.sec,url:x.url||'',file:x.file||'',done:false,pos:0}; s.lessons.push(l); if(x._f) FILES[l.id]=x._f; }); await saveSer(s); toast(`أُضيف ${AR(prev.length)} درسًا ✓`); closeModal(); openSer(s.id); };
+  };
+  draw();
+}
+function fileDur(f){ return new Promise(res=>{ const a=new Audio(); a.preload='metadata'; const u=URL.createObjectURL(f); a.src=u; const done=v=>{ URL.revokeObjectURL(u); res(v); }; a.onloadedmetadata=()=>done(isFinite(a.duration)?Math.round(a.duration):0); a.onerror=()=>done(0); setTimeout(()=>done(0),8000); }); }
+
+/* ========= المشغّل (ملفات صوتية + يوتيوب داخل التطبيق) ========= */
+const FILES={}; const A=$('#aud'); let PL={s:null,i:-1,kind:null,saveT:0,sleep:0,stopAtEnd:false};
+let YT_READY=false, YTP=null, ytPoll=0, YTvid=null;
+window.onYouTubeIframeAPIReady=()=>{ YT_READY=true; };
+function ensureYT(){ return new Promise((res,rej)=>{ if(YT_READY&&window.YT&&YT.Player) return res(); let n=0; const iv=setInterval(()=>{ if(YT_READY&&window.YT&&YT.Player){ clearInterval(iv); res(); } else if(++n>150){ clearInterval(iv); rej(new Error('تعذّر تحميل مشغّل يوتيوب. تأكّد من الاتصال بالإنترنت.')); } },100); }); }
+const ENG={
+  play(){ if(PL.kind==='yt') YTP?.playVideo(); else A.play().catch(()=>{}); },
+  pause(){ if(PL.kind==='yt') YTP?.pauseVideo(); else A.pause(); },
+  paused(){ return PL.kind==='yt'?(YTP?.getPlayerState?.()!==1):A.paused; },
+  time(){ return PL.kind==='yt'?(YTP?.getCurrentTime?.()||0):(A.currentTime||0); },
+  dur(){ return PL.kind==='yt'?(YTP?.getDuration?.()||0):(isFinite(A.duration)?A.duration:0); },
+  seek(t){ t=Math.max(0,t); if(PL.kind==='yt') YTP?.seekTo(t,true); else A.currentTime=t; },
+  rate(){ return PL.kind==='yt'?(YTP?.getPlaybackRate?.()||1):A.playbackRate; },
+  setRate(r){ if(PL.kind==='yt'){ const ok=YTP?.getAvailablePlaybackRates?.()||[1]; const mx=Math.max(...ok); if(r>mx){ toast(`أقصى سرعة في يوتيوب ${spLabel(mx)}`); r=mx; } YTP?.setPlaybackRate(r); } else A.playbackRate=r; $('#plSp').textContent=spLabel(r); }
+};
+function stopAll(){ try{ A.pause(); }catch(e){} try{ YTP?.pauseVideo?.(); }catch(e){} }
+function showPlayer(s,i,isYT){ const l=s.lessons[i]; $('#player').classList.add('show'); $('#plT').textContent=`${AR(i+1)}. ${l.title}`; $('#ytWrap').classList.toggle('on',!!isYT); $('#plV').style.display=isYT?'':'none'; }
+async function playLesson(s,i){
+  const l=s.lessons[i], vid=ytId(l.url);
+  if(vid){
+    stopAll(); PL.s=s; PL.i=i; PL.kind='yt'; showPlayer(s,i,true);
+    try{ await ensureYT(); }catch(e){ toast(e.message,5000); return; }
+    const start=(l.pos&&(!l.sec||l.pos<l.sec-5))?Math.floor(l.pos):0;
+    if(!YTP){ YTP=new YT.Player('yt',{width:'100%',height:'100%',videoId:vid,playerVars:{playsinline:1,start,rel:0,modestbranding:1},
+        events:{onReady:e=>{ ENG.setRate(speedOf(s)); e.target.playVideo(); },onStateChange:onYTState,onPlaybackRateChange:()=>$('#plSp').textContent=spLabel(ENG.rate())}}); }
+    else { YTP.loadVideoById({videoId:vid,startSeconds:start}); setTimeout(()=>ENG.setRate(speedOf(s)),900); }
+    YTvid=vid; clearInterval(ytPoll); ytPoll=setInterval(tick,1000);
+    if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:l.title,artist:s.sheikh||'',album:s.title}); }catch(e){} }
+    return;
+  }
+  const f=FILES[l.id];
+  if(l.file&&!f){ toast('اختر الملف «'+l.file+'» مرة أخرى'); const fi=$('#fileIn'); fi.multiple=true; fi.onchange=()=>{ const fl=[...fi.files]; fi.value=''; let n=0; fl.forEach(x=>{ const L=s.lessons.find(y=>y.file===x.name); if(L){ FILES[L.id]=x; n++; } }); toast(`رُبط ${AR(n)} ملفًّا ✓`); if(FILES[l.id]) playLesson(s,i); }; fi.click(); return; }
+  if(!f){ if(l.url) window.open(l.url,'_blank'); return; }
+  stopAll(); clearInterval(ytPoll); if(A.src) URL.revokeObjectURL(A.src); A.src=URL.createObjectURL(f); PL.s=s; PL.i=i; PL.kind='file';
+  A.onloadedmetadata=()=>{ if(l.pos&&l.pos<A.duration-5) A.currentTime=l.pos; ENG.setRate(speedOf(s)); }; A.play().catch(()=>{});
+  showPlayer(s,i,false); ENG.setRate(speedOf(s));
+  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:l.title,artist:s.sheikh||'',album:s.title});
+    navigator.mediaSession.setActionHandler('seekbackward',()=>ENG.seek(ENG.time()-15)); navigator.mediaSession.setActionHandler('seekforward',()=>ENG.seek(ENG.time()+15));
+    navigator.mediaSession.setActionHandler('nexttrack',()=>nextTrack()); }catch(e){} }
+}
+function nextTrack(){ const s=PL.s; if(!s) return; for(let k=PL.i+1;k<s.lessons.length;k++){ const L=s.lessons[k]; if(!L.done&&(FILES[L.id]||ytId(L.url))){ playLesson(s,k); return; } } toast('انتهت الدروس المتاحة في هذه السلسلة'); }
+let lastT=0;
+function tick(){ const s=PL.s; if(!s) return; const l=s.lessons[PL.i]; if(!l) return; const d=ENG.dur()||l.sec||1, t=ENG.time(), r=ENG.rate()||1;
+  $('#plSeek').value=Math.round(t/d*1000); $('#plCur').textContent=hms(t); $('#plLeft').textContent='-'+hms((d-t)/r);
+  const playing=!ENG.paused(), now=Date.now(); if(lastT&&playing){ const dt=(now-lastT)/1000; if(dt<3) addLog(dt*1); } lastT=playing?now:0;
+  $('#plP').textContent=playing?'⏸':'▶';
+  if(ENG.dur()>1&&(!l.sec||Math.abs(l.sec-ENG.dur())>3)) l.sec=Math.round(ENG.dur());
+  if(t>1) l.pos=t; if(now-PL.saveT>8000){ PL.saveT=now; saveSer(s); } }
+A.ontimeupdate=tick;
+A.onplay=()=>{ $('#plP').textContent='⏸'; lastT=Date.now(); };
+A.onpause=()=>{ $('#plP').textContent='▶'; lastT=0; if(PL.s) saveSer(PL.s); };
+async function lessonEnded(){ const s=PL.s; if(!s) return; const l=s.lessons[PL.i]; l.done=true; l.pos=0; await saveSer(s); toast(nextMsg(s)); if(S.view==='ser'&&S.cur?.id===s.id) openSer(s.id); if(PL.stopAtEnd){ PL.stopAtEnd=false; return; } nextTrack(); }
+A.onended=lessonEnded;
+function onYTState(e){ if(e.data===0) lessonEnded(); else if(e.data===2&&PL.s) saveSer(PL.s); tick(); }
+$('#plP').onclick=()=>ENG.paused()?ENG.play():ENG.pause();
+$('#plB15').onclick=()=>ENG.seek(ENG.time()-15); $('#plB30').onclick=()=>ENG.seek(ENG.time()-30);
+$('#plF15').onclick=()=>ENG.seek(ENG.time()+15); $('#plF30').onclick=()=>ENG.seek(ENG.time()+30);
+$('#plSeek').oninput=e=>{ const d=ENG.dur(); if(d) ENG.seek(e.target.value/1000*d); };
+$('#plSp').onclick=()=>{ let list=SPEEDS; if(PL.kind==='yt'){ const ok=YTP?.getAvailablePlaybackRates?.()||[1]; list=SPEEDS.filter(v=>ok.includes(v)); if(!list.length) list=[1]; } const i=list.indexOf(ENG.rate()); const r=list[(i+1)%list.length]; ENG.setRate(r); if(PL.s){ PL.s.speed=r; saveSer(PL.s); } };
+$('#plV').onclick=()=>$('#ytWrap').classList.toggle('mini');
+$('#plSl').onclick=()=>{ modal(`<h3>⏲ مؤقّت النوم</h3><div class="muted">يتوقف التشغيل بعد:</div><div class="chips" style="margin-top:8px">${[10,15,20,30,45,60].map(m=>`<span class="chip" data-sl="${m}">${AR(m)} دقيقة</span>`).join('')}<span class="chip" data-sl="end">نهاية الدرس</span><span class="chip" data-sl="0">إلغاء</span></div>`);
+  $$('[data-sl]').forEach(el=>el.onclick=()=>{ clearTimeout(PL.sleep); const v=el.dataset.sl; PL.stopAtEnd=false;
+    if(v==='end'){ PL.stopAtEnd=true; toast('سيتوقف في نهاية الدرس'); } else if(+v){ PL.sleep=setTimeout(()=>ENG.pause(),+v*60000); toast(`سيتوقف بعد ${AR(v)} دقيقة`); } else toast('أُلغي المؤقّت'); closeModal(); }); };
+$('#plX').onclick=()=>{ stopAll(); clearInterval(ytPoll); if(PL.s) saveSer(PL.s); $('#player').classList.remove('show'); };
+
+/* ----- جلب دروس قائمة التشغيل من يوتيوب ----- */
+let PROBE=null, probeCb=null;
+function makeProbe(){ return new Promise((res,rej)=>{ if(PROBE) return res(PROBE); const p=new YT.Player('probe',{width:200,height:200,playerVars:{playsinline:1,mute:1,controls:0},events:{onReady:()=>{ PROBE=p; res(p); },onStateChange:e=>probeCb&&probeCb(e),onError:e=>probeCb&&probeCb({data:'err'})}}); setTimeout(()=>rej(new Error('تعذّر تشغيل أداة الجلب')),15000); }); }
+function waitState(states,ms){ return new Promise(res=>{ const t=setTimeout(()=>{ probeCb=null; res(false); },ms); probeCb=e=>{ if(states.includes(e.data)){ clearTimeout(t); probeCb=null; res(e.data); } }; }); }
+async function ytFetch(text,onProg){
+  await ensureYT(); const p=await makeProbe(); const ids=[], lists=[];
+  text.split(/\s+/).forEach(w=>{ const L=w.match(/[?&]list=([A-Za-z0-9_-]+)/); if(L) lists.push(L[1]); else { const v=ytId(w); if(v&&!ids.includes(v)) ids.push(v); } });
+  for(const list of lists){ onProg(0,0); const w=waitState([5,-1,1,'err'],10000); p.cuePlaylist({listType:'playlist',list}); await w; await sleep(800);
+    const got=p.getPlaylist?.()||[]; if(!got.length) throw new Error('تعذّر قراءة قائمة التشغيل. تأكّد أنها عامّة أو غير مدرجة (ليست خاصّة).'); got.forEach(v=>{ if(!ids.includes(v)) ids.push(v); }); }
+  if(!ids.length) throw new Error('لم أجد روابط يوتيوب في النص.');
+  const out=[];
+  for(let k=0;k<ids.length;k++){ onProg(k+1,ids.length);
+    let w=waitState([5,'err'],7000); p.cueVideoById(ids[k]); const st=await w; let d=st==='err'?0:(p.getDuration?.()||0);
+    if(!d&&st!=='err'){ w=waitState([1,'err'],7000); p.mute(); p.playVideo(); await w; d=p.getDuration?.()||0; p.pauseVideo(); }
+    const title=(p.getVideoData?.()||{}).title||'';
+    out.push({title:title||`الدرس ${k+1}`,sec:Math.round(d),url:`https://youtu.be/${ids[k]}`}); }
+  try{ p.stopVideo(); }catch(e){}
+  return out;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ========= وِرد اليوم ========= */
+function today(){
+  const L=serList().filter(s=>s.lessons.some(l=>!l.done)); const k=todayKey(), done=D.log[k]||0;
+  const goal=P().daily*60;
+  $('#app').innerHTML=hero('🌅 وِرد اليوم',fmtDate(new Date()))+`
+    <div class="card"><div class="row" style="justify-content:space-between"><b class="kufi">استمعتَ اليوم: ${words(done)}</b><span class="muted">الهدف ${AR(P().daily)} دقيقة</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,Math.round(done/goal*100))}%"></i></div>
+      <div class="row" style="margin-top:8px"><span class="muted">🔥 أيام متتالية: <b>${AR(streak())}</b></span><span class="grow"></span><span class="muted">هدفي اليومي:</span>${[30,60,90,120].map(v=>`<span class="chip ${v===P().daily?'on':''}" data-g="${v}">${AR(v)}</span>`).join('')}</div>
+      <div class="actions"><button class="soft sm" id="addMin">＋ سجّل وقت استماع يدويًّا</button></div></div>
+    ${L.map(s=>{ const nx=nextLessons(s,dailyOf(s)*60); const c=COLORS[s.color||0]; return `<div class="wird" style="background:linear-gradient(135deg,${c},${c}cc)"><h3>${ICONS[s.icon||0]} ${esc(s.title)}</h3><div class="muted">وِردك اليوم (${AR(dailyOf(s))} دقيقة بسرعة ${spLabel(speedOf(s))}):</div>
+      ${nx.map(l=>{ const i=s.lessons.indexOf(l); return `<div class="les"><span class="num" data-wd="${s.id}|${i}">${AR(i+1)}</span><div class="t"><b>${esc(l.title)}</b><span class="d">${hms(((l.sec||0)-(l.pos||0))/speedOf(s))} بسرعتك${l.pos?' · تكملة من '+hms(l.pos):''}</span></div>${(l.file||ytId(l.url))?`<button class="go" data-wp="${s.id}|${i}">▶</button>`:l.url?`<a class="go" href="${esc(linkAt(l.url,l.pos))}" target="_blank" rel="noopener">▶</a>`:''}</div>`; }).join('')}
+      <div class="row" style="margin-top:8px"><button class="sm" style="background:rgba(255,255,255,.18)" data-go="${s.id}">فتح السلسلة ‹</button></div></div>`; }).join('')||'<div class="card empty">لا سلاسل قيد الاستماع. أضف سلسلة من «سلاسلي».</div>'}
+    <div class="muted" style="text-align:center">اضغط على رقم الدرس حين تنهيه ✓</div>`;
+  $$('[data-g]').forEach(el=>el.onclick=async()=>{ D.prefs.daily=+el.dataset.g; await savePrefs(); today(); });
+  $$('[data-go]').forEach(el=>el.onclick=()=>go('ser',el.dataset.go));
+  $$('[data-wd]').forEach(el=>el.onclick=async()=>{ const [id,i]=el.dataset.wd.split('|'); const s=D.s[id],l=s.lessons[+i]; l.done=true; addLog(((l.sec||0)-(l.pos||0))/speedOf(s)); l.pos=0; await saveSer(s); toast(nextMsg(s)); today(); });
+  $$('[data-wp]').forEach(el=>el.onclick=()=>{ const [id,i]=el.dataset.wp.split('|'); playLesson(D.s[id],+i); });
+  $('#addMin').onclick=()=>{ modal(`<h3>＋ وقت استماع</h3><div class="chips">${[10,15,20,30,45,60].map(m=>`<span class="chip" data-am="${m}">${AR(m)} دقيقة</span>`).join('')}</div><button class="soft full" id="amX" style="margin-top:10px">إغلاق</button>`);
+    $('#amX').onclick=closeModal; $$('[data-am]').forEach(el=>el.onclick=()=>{ addLog(+el.dataset.am*60); closeModal(); toast('سُجّل ✓'); today(); }); };
+}
+
+/* ========= الحاسبة ========= */
+function calc(){
+  const c=S.calc, T=c.items.reduce((a,x)=>a+x.sec,0);
+  $('#app').innerHTML=hero('🧮 حاسبة المدة','الصق أي قائمة فيها مدد، أو أضف المدد بيدك، فأحسب المجموع بكل السرعات')+`
+    <div class="card"><textarea id="cT" placeholder="الصق هنا قائمة تشغيل أو مدد: 45:20، 1:02:33…"></textarea>
+      <div class="actions"><button id="cGo">🔍 احسب</button><button class="soft" id="cClr">مسح</button></div>
+      <label>أو أضف مدة</label><div class="row"><input id="cH" type="number" min="0" placeholder="ساعات" style="width:100px"><input id="cM" type="number" min="0" placeholder="دقائق" style="width:100px"><input id="cN" type="number" min="1" value="1" style="width:80px" title="عدد الدروس"><span class="muted">درس</span><button class="soft sm" id="cAdd">＋</button></div></div>
+    ${c.items.length?`<div class="card"><div class="big3"><div class="stat"><b>${AR(c.items.length)}</b><span>درسًا</span></div><div class="stat"><b>${hms(T)}</b><span>المجموع</span></div><div class="stat"><b>${hms(T/c.items.length)}</b><span>متوسط الدرس</span></div></div>
+      <table class="sp" style="margin-top:10px"><tr><th>السرعة</th><th>المدة</th>${[30,60,120].map(d=>`<th>بـ${AR(d)} د يوميًّا</th>`).join('')}</tr>
+      ${SPEEDS.map(v=>`<tr><td>${spLabel(v)}</td><td>${words(T/v)}</td>${[30,60,120].map(d=>`<td>${daysWords(Math.ceil(T/v/(d*60)))}</td>`).join('')}</tr>`).join('')}</table>
+      <div class="actions"><button class="acc" id="cSave">💾 احفظها سلسلة جديدة</button><button class="soft" id="cCp">📋 نسخ النتيجة</button></div>
+      <details style="margin-top:8px"><summary>الدروس (${AR(c.items.length)})</summary><div class="prev">${c.items.map((x,i)=>`<div class="les"><span class="num">${AR(i+1)}</span><div class="t"><b>${esc(x.title)}</b><span class="d">${hms(x.sec)}</span></div><button class="go" data-crm="${i}">✕</button></div>`).join('')}</div></details></div>`:''}`;
+  $('#cGo').onclick=()=>{ const r=parseList($('#cT').value); if(!r.length){ toast('لم أجد مددًا في النص'); return; } c.items=c.items.concat(r); calc(); };
+  $('#cClr').onclick=()=>{ c.items=[]; calc(); };
+  $('#cAdd').onclick=()=>{ const s=(+$('#cH').value||0)*3600+(+$('#cM').value||0)*60, n=Math.max(1,+$('#cN').value||1); if(!s) return; for(let k=0;k<n;k++) c.items.push({title:`درس ${c.items.length+1}`,sec:s}); calc(); };
+  $$('[data-crm]').forEach(b=>b.onclick=()=>{ c.items.splice(+b.dataset.crm,1); calc(); });
+  if($('#cCp')) $('#cCp').onclick=async()=>{ const t=`عدد الدروس: ${c.items.length}\nالمجموع: ${hms(T)}\n`+SPEEDS.map(v=>`بسرعة ${v}×: ${hms(T/v)}`).join('\n'); (await copyText(t))&&toast('نُسخ ✓'); };
+  if($('#cSave')) $('#cSave').onclick=()=>{ modal(`<h3>💾 سلسلة جديدة</h3><label>الاسم</label><input id="nS"><div class="actions"><button id="nOk">حفظ</button><button class="soft" id="nNo">إلغاء</button></div>`);
+    $('#nNo').onclick=closeModal; $('#nOk').onclick=async()=>{ const t=$('#nS').value.trim(); if(!t) return; const o={id:uid('ser-'),title:t,sheikh:'',url:'',color:Math.floor(Math.random()*COLORS.length),icon:0,createdAt:Date.now(),lessons:c.items.map(x=>({id:uid('l'),title:x.title,sec:x.sec,url:'',done:false,pos:0}))}; await saveSer(o); c.items=[]; closeModal(); go('ser',o.id); }; };
+}
+
+/* ========= إنجازي ========= */
+function stats(){
+  const L=serList(), days=[]; const d=new Date(); d.setDate(d.getDate()-13); for(let i=0;i<14;i++){ days.push({k:todayKey(d),lbl:AR(d.getDate()),v:D.log[todayKey(d)]||0}); d.setDate(d.getDate()+1); }
+  const max=Math.max(60,...days.map(x=>x.v)), all=Object.values(D.log).reduce((a,b)=>a+b,0), week=days.slice(7).reduce((a,x)=>a+x.v,0);
+  const doneL=L.reduce((a,s)=>a+s.lessons.filter(l=>l.done).length,0), finished=L.filter(s=>s.lessons.length&&s.lessons.every(l=>l.done)).length;
+  $('#app').innerHTML=hero('📊 إنجازي','كل دقيقة في طلب العلم محفوظة إن شاء الله')+`
+    <div class="big3"><div class="stat"><b>${words(all)}</b><span>مجموع الاستماع</span></div><div class="stat"><b>${AR(doneL)}</b><span>درسًا منتهيًا</span></div><div class="stat"><b>${AR(finished)}</b><span>سلسلة مختومة</span></div></div>
+    <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b class="kufi">آخر ١٤ يومًا</b><span class="muted">هذا الأسبوع: ${words(week)} · 🔥 ${AR(streak())} أيام متتالية</span></div>
+      <div class="days">${days.map(x=>`<div style="height:${Math.round(x.v/max*100)}%" title="${hms(x.v)}"><span>${x.lbl}</span></div>`).join('')}</div><div style="height:16px"></div></div>
+    <div class="card"><b class="kufi">السلاسل</b>${L.map(s=>{ const T=totalSec(s),pc=T?Math.round(doneSec(s)/T*100):0; return `<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span>${ICONS[s.icon||0]} ${esc(s.title)}</span><span class="muted">${AR(pc)}٪</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; }).join('')||'<div class="muted">لا سلاسل بعد.</div>'}</div>`;
+}
+
+/* ========= عام ========= */
+function modal(h){ $('#modalRoot').innerHTML=`<div class="modal" id="mdl"><div class="sheet">${h}</div></div>`; $('#mdl').onclick=e=>{ if(e.target.id==='mdl') closeModal(); }; }
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+function confirmBox(msg,yes){ modal(`<h3>${esc(msg)}</h3><div class="actions"><button class="danger" id="cy">نعم</button><button class="soft" id="cn">إلغاء</button></div>`); $('#cn').onclick=closeModal; $('#cy').onclick=async()=>{ await yes(); closeModal(); }; }
+async function backup(){ try{ const d=new Date(), name=`سلاسلي-نسخة-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`, data=JSON.stringify({app:'listen_helper',v:1,series:Object.values(D.s),log:D.log,prefs:D.prefs});
+  if(Store.dl){ await Store.dl.save({filename:name,data}); return; } const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=name; a.click(); }catch(e){ if(e&&e.code==='declined') return; toast('تعذّر إنشاء النسخة'); } }
+$('#importIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const o=JSON.parse(await f.text()); if(o.app!=='listen_helper') throw 0; let n=0; for(const s of o.series||[]){ if(!D.s[s.id]){ await saveSer(s); n++; } } Object.entries(o.log||{}).forEach(([k,v])=>D.log[k]=Math.max(D.log[k]||0,v)); await Store.saveLog(D.log).catch(()=>{}); toast(`استُورد ${AR(n)} ✓`); go('home'); }catch(err){ toast('الملف ليس نسخة صحيحة'); } };
+
+(async()=>{ renderNav(); await Store.init(); try{ const o=await Store.load(); D.s=o.s||{}; D.log=o.log||{}; D.prefs=Object.assign({speed:1.5,daily:60},o.prefs||{}); }catch(e){ toast('تعذّر التحميل'); } go('home'); })();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
