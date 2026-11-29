@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="المذكرة الملونة">
+<meta name="theme-color" content="#0f5e4a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Lalezar&display=swap" rel="stylesheet">
+<title>صانع المذكرات الملوّنة</title>
+<style>
+:root{
+  --bg:#f3f1ea; --card:#ffffff; --card2:#f9f8f3; --text:#1c1f1d; --muted:#667068; --line:#e2e0d6;
+  --accent:#0f5e4a; --accent-ink:#ffffff; --accent-soft:#e2f0ea; --gold:#b7892e; --danger:#b42318; --ok:#15803d;
+  --shadow:0 1px 2px rgba(10,30,20,.05),0 6px 20px rgba(10,30,20,.06);
+  --r:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:"IBM Plex Sans Arabic",-apple-system,system-ui,"Geeza Pro",sans-serif;font-size:16px;line-height:1.6;
+  padding:calc(var(--safe-t) + 6px) 0 calc(var(--safe-b) + 120px);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+input,select,textarea{font-size:16px}
+.hidden{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0 14px}
+.top h1{font-size:22px;margin:0;font-weight:700;line-height:1.35}
+.top .grow{flex:1;min-width:0}
+.top .sub{color:var(--muted);font-size:13.5px}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);flex:none;font-size:19px}
+.icon-btn:active{transform:scale(.94)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.section-h{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;font-weight:700;font-size:17px}
+.section-h small{color:var(--muted);font-weight:500;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:15px;min-height:44px;text-decoration:none;color:inherit;text-align:center}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.gold{background:#b7892e;color:#fff;border-color:transparent}
+.btn.danger{background:var(--danger);color:#fff;border-color:transparent}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:active{opacity:.85}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.btn{flex:1}
+.hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.banner{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;background:#fff4e0;color:#7a4b00;border:1px solid #f1d7a5}
+.banner.err{background:#fdecea;color:#8a1c12;border-color:#f3c3bd}
+.hero{background:linear-gradient(135deg,#0f5e4a,#1d7a62 55%,#b7892e);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero h2{margin:0 0 4px;font-size:19px}
+.hero p{margin:0;font-size:14px;opacity:.92}
+.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.add{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);text-align:start;min-height:66px}
+.add .ai{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);font-size:21px;flex:none}
+.add b{display:block;font-size:15px;line-height:1.3}
+.add small{color:var(--muted);font-size:12px;line-height:1.3;display:block}
+.bk{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;margin-bottom:10px;cursor:pointer}
+.bk .cv{width:46px;height:58px;border-radius:6px 10px 10px 6px;display:grid;place-items:center;font-size:22px;flex:none;color:#fff;box-shadow:inset 4px 0 0 rgba(0,0,0,.18)}
+.bk .mn{flex:1;min-width:0}
+.bk .tt{font-weight:700;font-size:16px;line-height:1.35}
+.bk .mt{color:var(--muted);font-size:12.5px;margin-top:2px}
+.bar{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1d7a62,#b7892e);border-radius:5px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:20px 20px 0 0;max-height:90vh;overflow:auto;padding:8px 18px calc(var(--safe-b) + 18px);max-width:720px;margin:0 auto;box-shadow:0 -10px 30px rgba(0,0,0,.15);-webkit-overflow-scrolling:touch}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet h3{margin:4px 0 8px;font-size:18px}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-actions .btn{flex:1}
+.fld{display:block;margin:10px 0}
+.fld>span{display:block;font-size:13.5px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.fld input,.fld textarea,.fld select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);outline:none}
+.fld textarea{resize:vertical;line-height:1.6}
+.fld input:focus,.fld textarea:focus{border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set-row{margin:12px 0}
+.set-row .lab{font-size:13.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:14px;font-weight:500}
+.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);font-size:15.5px;text-align:start}
+.menu-item:last-child{border-bottom:0}
+.menu-item.danger{color:var(--danger)}
+.step{display:flex;gap:10px;margin:10px 0;font-size:14.5px}
+.step>b{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;flex:none}
+.step .btn{margin-top:8px;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 24px);transform:translate(-50%,30px);background:#1c1f1d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.runbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 12px calc(var(--safe-b) + 10px)}
+.runbar .in{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 14px}
+.runbar .h{display:flex;align-items:center;gap:10px}
+.runbar .h b{flex:1;min-width:0;font-size:14.5px}
+.runbar .m{font-size:13px;color:var(--muted);margin:4px 0 0}
+.spin{width:18px;height:18px;border:2.5px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tools .btn{flex-direction:column;gap:2px;font-size:13.5px;min-height:62px;padding:8px}
+.tools .btn span{font-size:20px;line-height:1}
+.stat{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.stat b{color:var(--text)}
+/* معاينة الصفحات */
+.pv{position:relative;margin:0 auto 14px;border-radius:6px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.14);background:#fff;content-visibility:auto;contain-intrinsic-size:auto 600px}
+.pv .sc{transform-origin:top right;position:absolute;top:0;right:0}
+.pv .pt{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:6px}
+.pv .pt button{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:3px 9px;font-size:13px}
+#measure{position:fixed;left:-20000px;top:0;width:794px;height:1123px;overflow:hidden;visibility:hidden;pointer-events:none}
+#printRoot{display:none}
+
+/* ======== تصميم صفحة المذكرة ======== */
+.mp{width:794px;height:1123px;overflow:hidden;background:#fff;font-family:"Noto Sans Arabic","IBM Plex Sans Arabic",sans-serif;direction:rtl;color:#2b2b2b;position:relative;line-height:normal;font-size:16px}
+.mp *{box-sizing:border-box}
+.mp .rib{position:absolute;top:0;left:34px;width:124px;height:120px;background:var(--rc);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);color:#fff;text-align:center;padding-top:12px;font-size:13.5px;line-height:1.55;font-weight:700}
+.mp .rib b{display:block;font-size:17px}
+.mp .emb{position:absolute;top:18px;right:30px;width:96px;height:96px;border-radius:50%;border:2px solid #C9A86A;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8A6A2F;background:radial-gradient(#FFFDF7,#F7EEDC);text-align:center;padding:6px}
+.mp .emb .a{font-family:Amiri,serif;font-weight:700;font-size:24px;line-height:1.05}
+.mp .emb .e2{font-size:10.5px;font-weight:700;margin-top:4px;line-height:1.3}
+.mp .ttl{position:absolute;top:116px;left:60px;right:60px;text-align:center;font-family:Lalezar,"Noto Sans Arabic",sans-serif;font-size:var(--tf,46px);color:var(--tc);line-height:1.2;white-space:nowrap;overflow:hidden}
+.mp .body{position:absolute;top:190px;left:44px;right:44px;bottom:66px;overflow:hidden}
+.mp .inner{display:flex;flex-direction:column;gap:15px;zoom:var(--k,1)}
+.mp .foot{position:absolute;bottom:18px;left:44px;right:44px;display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:#8a8a8a;border-top:1px solid #eee;padding-top:8px}
+.mp .foot span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .foot b{color:#8A6A2F}
+.mp .v{background:linear-gradient(180deg,#FBE3C5,#F6CFA0);border-radius:4px;padding:8px 22px;font-family:Amiri,serif;font-weight:700;font-size:22px;color:#3a2a14;box-shadow:0 1px 0 #e3b98a inset;text-align:center;line-height:1.8}
+.mp .v .s{font-family:"Noto Sans Arabic",sans-serif;font-size:14px;font-weight:400;color:#6b4a2a;margin-top:2px}
+.mp .v .l{display:flex;justify-content:space-between;gap:30px;line-height:1.9}
+.mp .v .l span{flex:1;text-align:center}
+.mp .p{font-size:19px;line-height:1.75}
+.mp .bl{display:flex;gap:10px;align-items:flex-start;font-size:18.5px;line-height:1.7}
+.mp .bl:before{content:'';flex:none;width:11px;height:11px;margin-top:10px;background:var(--bc,#2E7D9A);border-radius:2px}
+.mp .bls{display:flex;flex-direction:column;gap:6px}
+.mp .r{color:#C62828;font-weight:700}.mp .g{color:#2E7D32;font-weight:700}.mp .b{color:#1565C0;font-weight:700}.mp .o{color:#D9822B;font-weight:700}.mp .pu{color:#8E24AA;font-weight:700}.mp .t{color:#00897B;font-weight:700}
+.mp .hl{background:#FFF2A8;padding:0 3px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mp .tag{display:inline-block;background:var(--tc);color:#fff;border-radius:16px 4px 16px 4px;padding:3px 14px;font-weight:700;font-size:15.5px;margin-left:8px}
+.mp .dal{border:2px solid #7CB342;border-radius:12px;padding:10px 14px 8px;position:relative;background:#F6FBEF;font-size:17.5px;line-height:1.75}
+.mp .dal .h{position:absolute;top:-13px;right:14px;background:#7CB342;color:#fff;font-size:13px;font-weight:700;padding:1px 12px;border-radius:10px}
+.mp .dal .s{font-size:14px;color:#6b7d5a}
+.mp .warn{border-right:5px solid #E53935;background:#FDECEA;border-radius:6px;padding:8px 14px;font-size:17px;line-height:1.7}
+.mp .tip{border-right:5px solid #F9A825;background:#FFF8E1;border-radius:6px;padding:8px 14px;font-size:17px;line-height:1.7}
+.mp .tree{display:flex;flex-direction:column;align-items:center}
+.mp .tree .root{font-weight:700;font-size:19px;color:#333;border-bottom:2px solid #8BC34A;padding:0 20px 4px}
+.mp .tree .kids{display:flex;gap:14px;width:100%;justify-content:center;border-top:2px solid #8BC34A;margin-top:12px;padding-top:12px}
+.mp .tree .kid{flex:1;text-align:center;font-size:16.5px;line-height:1.6}
+.mp .tree .kid .k{font-weight:700;font-size:19px;color:var(--kc,#C62828);display:block}
+.mp .tbl{display:grid;gap:3px;font-size:16px}
+.mp .tr{display:grid;gap:3px}
+.mp .td{background:#FAFAFA;padding:6px 10px;line-height:1.55;border-radius:4px}
+.mp .th .td{background:var(--tc);color:#fff;font-weight:700}
+.mp .tr .td:first-child{font-weight:700}
+.mp .box2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mp .mini{border:1.5px dashed #C9A86A;border-radius:10px;padding:9px 13px;font-size:16.5px;line-height:1.65}
+.mp .mini .k{font-weight:700;color:var(--tc)}
+/* الغلاف */
+.mp.cover{background:radial-gradient(circle at 50% 30%,#fffdf7,#f6efdf)}
+.mp.cover .fr{position:absolute;inset:26px;border:3px double #C9A86A;border-radius:18px}
+.mp.cover .fr2{position:absolute;inset:40px;border:1.5px solid var(--rc);border-radius:12px;opacity:.5}
+.mp.cover .bigemb{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:170px;height:170px;border-radius:50%;border:3px solid #C9A86A;background:radial-gradient(#fff,#F7EEDC);display:flex;align-items:center;justify-content:center;font-family:Amiri,serif;font-weight:700;font-size:40px;color:#8A6A2F;text-align:center;line-height:1.1;padding:12px}
+.mp.cover .ct{position:absolute;top:340px;left:70px;right:70px;text-align:center;font-family:Lalezar,sans-serif;font-size:var(--cf,64px);color:var(--rc);line-height:1.25}
+.mp.cover .cs{position:absolute;top:var(--cst,520px);left:80px;right:80px;text-align:center;font-size:22px;color:#6b4a2a;line-height:1.7}
+.mp.cover .cb{position:absolute;bottom:150px;left:0;right:0;text-align:center}
+.mp.cover .cb .k{display:inline-block;background:var(--rc);color:#fff;border-radius:22px;padding:6px 26px;font-weight:700;font-size:20px}
+.mp.cover .cb .d{margin-top:14px;color:#8a7a5a;font-size:15px}
+/* الفهرس */
+.mp .fx{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;font-size:15px}
+.mp .fx .c{display:flex;flex-direction:column;gap:6px}
+.mp .fh{background:var(--tc);color:#fff;font-weight:700;border-radius:6px;padding:3px 10px;margin-top:6px;font-size:14.5px}
+.mp .fr2{display:flex;align-items:baseline;gap:6px;line-height:1.45}
+.mp .fr2 span{flex:none;max-width:86%}.mp .fr2 i{flex:1;border-bottom:1.5px dotted #bbb}
+.mp .fr2 b{color:#8A6A2F;flex:none}
+
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important;padding:0!important;margin:0!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .mp{width:793px;height:1121px;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printRoot .mp:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="sheetBg" class="sheet-bg hidden"></div>
+<div id="sheet" class="sheet hidden"></div>
+<div id="runbar" class="runbar hidden"><div class="in"><div class="h"><span class="spin"></span><b id="runT">…</b><button class="btn sm" data-act="stopRun">إيقاف</button></div><div class="m" id="runM"></div><div class="bar"><i id="runP" style="width:0"></i></div></div></div>
+<div id="toast" class="toast"></div>
+<div id="measure"></div>
+<div id="printRoot"></div>
+<script>
+'use strict';
+/* ================= أدوات عامة ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AR = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+class AiError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
+let toastT;
+function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2600); }
+function sleep(ms, signal) { return new Promise((res, rej) => { const t = setTimeout(res, ms); if (signal) signal.addEventListener('abort', () => { clearTimeout(t); rej(new AiError('أُلغي.', 'abort')); }, { once: true }); }); }
+function openSheet(html) { const s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; s.classList.remove('hidden'); $('#sheetBg').classList.remove('hidden'); s.scrollTop = 0; }
+function closeSheet() { $('#sheet').classList.add('hidden'); $('#sheetBg').classList.add('hidden'); }
+function copyText(t, okMsg) {
+  const ok = () => toast(okMsg || 'نُسخ ✓');
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('تعذّر النسخ'); } ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+}
+function b64(u8) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fr.error); fr.readAsDataURL(new Blob([u8])); }); }
+
+/* ================= التخزين ================= */
+const DB = {
+  p: null,
+  open() {
+    return this.p || (this.p = new Promise((res, rej) => {
+      const r = indexedDB.open('mudhakkira_db', 1);
+      r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('memos', { keyPath: 'id' }); d.createObjectStore('blobs'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+  },
+  async tx(store, mode, fn) {
+    const d = await this.open();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode), s = t.objectStore(store); let out;
+      const q = fn(s); if (q) q.onsuccess = () => { out = q.result; };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  all() { return this.tx('memos', 'readonly', s => s.getAll()); },
+  put(m) { return this.tx('memos', 'readwrite', s => s.put(m)); },
+  del(id) { return this.tx('memos', 'readwrite', s => s.delete(id)); },
+  putBlob(k, v) { return this.tx('blobs', 'readwrite', s => s.put(v, k)); },
+  getBlob(k) { return this.tx('blobs', 'readonly', s => s.get(k)); },
+  delBlob(k) { return this.tx('blobs', 'readwrite', s => s.delete(k)); }
+};
+const SKEY = 'mudhakkira_settings_v1';
+let ST = { key: '', model: 'auto', via: 'app', author: 'علي بشير باوه' };
+try { Object.assign(ST, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
+if (!ST.key) {
+  try { const f = JSON.parse(localStorage.getItem('mustakhrij_settings_v1') || 'null'); if (f && f.key) ST.key = f.key; } catch (e) {}
+  try { const m = JSON.parse(localStorage.getItem('maktabati_sawtiya_v1') || 'null'); if (!ST.key && m && m.settings && m.settings.aiKey) ST.key = m.settings.aiKey; } catch (e) {}
+}
+const saveST = () => { try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) {} };
+let MEMOS = [];
+const M = id => MEMOS.find(m => m.id === id);
+async function save(m) { m.updated = Date.now(); await DB.put(m); }
+
+/* ================= المكتبات الخارجية ================= */
+const LIBS = { pdflib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js' };
+const libP = {};
+function need(n) {
+  if (libP[n]) return libP[n];
+  return libP[n] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = LIBS[n]; s.onload = res;
+    s.onerror = () => { libP[n] = null; rej(new AiError('تعذّر تحميل أداة قراءة الملف. تحقّق من الإنترنت.', 'net')); };
+    document.head.appendChild(s);
+  });
+}
+
+/* ================= الكثافة وتقسيم العمل ================= */
+// كم وحدةً من المصدر لكل صفحة مذكرة (صفحات الكتاب أو دقائق الدرس)
+const DENS = {
+  short: { label: 'مختصرة', pdf: 12, yt: 8 },
+  mid: { label: 'متوسطة', pdf: 7, yt: 5 },
+  long: { label: 'موسّعة', pdf: 4, yt: 3 }
+};
+const OUT_PER_CALL = { key: 8, app: 5 };   // صفحات المذكرة في كل طلب
+const MAX_SPAN = { pdf: 60, yt: 30 };      // أقصى ما يُرسَل في الطلب الواحد
+function spanFor(m, via) {
+  const d = DENS[m.density] || DENS.mid, ratio = d[m.kind];
+  const outN = OUT_PER_CALL[via] || 8;
+  let span = Math.min(MAX_SPAN[m.kind], Math.max(m.kind === 'pdf' ? 4 : 3, Math.round(outN * ratio)));
+  if (m.spanCut) span = Math.max(m.kind === 'pdf' ? 3 : 3, Math.floor(span / m.spanCut));
+  return { span, outN: Math.max(2, Math.round(span / ratio)) };
+}
+function totalUnits(m) { return m.kind === 'pdf' ? (m.pageCount || 0) : Math.ceil((m.duration || 0) / 60); }
+function nextBatch(m, via) {
+  const tot = totalUnits(m), cur = m.cursor || 0;
+  if (tot && cur >= tot) return null;
+  const { span, outN } = spanFor(m, via);
+  const a = cur + 1, z = tot ? Math.min(tot, cur + span) : cur + span;
+  return { a, z, outN: Math.max(2, Math.round(outN * (z - a + 1) / span)) };
+}
+const estPages = m => { const t = totalUnits(m); return t ? Math.ceil(t / (DENS[m.density] || DENS.mid)[m.kind]) : 0; };
+const fmtMin = n => { n = Math.max(0, Math.round(n)); const h = Math.floor(n / 60), mm = n % 60; return h ? `${h}:${String(mm).padStart(2, '0')}:00` : `${mm}:00`; };
+
+/* ================= يوتيوب ================= */
+function ytId(u) {
+  u = String(u || '').trim();
+  const m = u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(u) ? u : null;
+}
+let ytApiP = null;
+function ytApi() {
+  if (ytApiP) return ytApiP;
+  return ytApiP = new Promise(res => {
+    if (window.YT && YT.Player) return res();
+    window.onYouTubeIframeAPIReady = () => res();
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  });
+}
+function ytInfo(vid) {
+  return new Promise(async res => {
+    let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    setTimeout(() => fin({ dur: 0, title: '' }), 9000);
+    try {
+      await ytApi();
+      const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-9999px;width:200px;height:120px'; const h = document.createElement('div'); d.appendChild(h); document.body.appendChild(d);
+      const p = new YT.Player(h, { videoId: vid, width: 200, height: 120, playerVars: { autoplay: 0, controls: 0 }, events: {
+        onReady: e => { let t = 0; const tick = () => { const dur = e.target.getDuration ? e.target.getDuration() : 0; const vd = e.target.getVideoData ? e.target.getVideoData() : {}; if (dur > 0 || t++ > 10) { fin({ dur: dur || 0, title: (vd && vd.title) || '' }); try { p.destroy(); d.remove(); } catch (er) {} } else setTimeout(tick, 400); }; tick(); },
+        onError: () => { fin({ dur: 0, title: '' }); try { d.remove(); } catch (er) {} }
+      } });
+    } catch (e) { fin({ dur: 0, title: '' }); }
+  });
+}
+
+/* ================= Gemini ================= */
+let MODEL_CACHE = null;
+async function listModels() {
+  if (MODEL_CACHE) return MODEL_CACHE;
+  const key = (ST.key || '').trim(); if (!key) return [];
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key));
+    if (!r.ok) return [];
+    const j = await r.json();
+    const ok = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent'))
+      .map(x => ({ id: x.name.replace(/^models\//, ''), out: x.outputTokenLimit || 0, label: x.displayName || '' }))
+      .filter(x => /^gemini/.test(x.id) && !/(tts|image|live|embed|audio|robotics|computer|learnlm|nano|veo|imagen|thinking-exp|aqa|native)/i.test(x.id));
+    const ver = id => { const m = id.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+    const tier = id => /flash-lite/.test(id) ? 1 : /flash/.test(id) ? 2 : /pro/.test(id) ? 3 : 0;
+    ok.sort((a, b) => tier(b.id) - tier(a.id) || ver(b.id) - ver(a.id) || (/preview|exp/.test(a.id) ? 1 : 0) - (/preview|exp/.test(b.id) ? 1 : 0));
+    MODEL_CACHE = ok; return ok;
+  } catch (e) { return []; }
+}
+async function modelChain() {
+  const list = await listModels();
+  const pick = re => (list.find(x => re.test(x.id)) || {}).id;
+  const chain = [ST.model !== 'auto' ? ST.model : null, pick(/pro/), pick(/flash(?!-lite)/), 'gemini-pro-latest', 'gemini-flash-latest', 'gemini-2.5-pro', 'gemini-2.5-flash', pick(/flash-lite/), 'gemini-flash-lite-latest'];
+  return chain.filter((v, i, a) => v && a.indexOf(v) === i);
+}
+async function gemini(model, parts, o) {
+  const key = (ST.key || '').trim();
+  if (!key) throw new AiError('أضف مفتاح Gemini أولًا من الإعدادات ⚙️، أو استعمل طريقة «تطبيق Gemini».', 'nokey');
+  const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.35, maxOutputTokens: 65536, responseMimeType: 'application/json' } };
+  if (o.lowRes) body.generationConfig.mediaResolution = 'MEDIA_RESOLUTION_LOW';
+  let r, j = null;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: o.signal });
+  } catch (e) {
+    if (o.signal && o.signal.aborted) throw new AiError('أُلغي.', 'abort');
+    throw new AiError('تعذّر الاتصال بخدمة Gemini. تحقّق من الإنترنت.', 'net');
+  }
+  try { j = await r.json(); } catch (e) {}
+  const msg = (j && j.error && j.error.message) || '';
+  if (r.status === 404) throw new AiError('النموذج غير متاح: ' + model, 'model');
+  if (r.status === 400 && o.lowRes && /media.?resolution/i.test(msg)) throw new AiError('', 'lowres');
+  if (!r.ok) {
+    if (/api key/i.test(msg) || r.status === 401) throw new AiError('مفتاح Gemini غير صالح. راجعه في الإعدادات ⚙️.', 'key');
+    if (r.status === 403) throw new AiError('المفتاح مرفوض أو غير مفعّل. راجعه في الإعدادات ⚙️.', 'key');
+    if (r.status === 429) { const e = new AiError('بلغتَ الحدّ المجاني المؤقت.', 'quota'); e.zero = /limit:\s*0\b/.test(msg); throw e; }
+    if (r.status === 413 || /too large|exceeds|payload size|request size|token count/i.test(msg)) throw new AiError('الجزء كبير جدًا.', 'toolarge');
+    if (r.status >= 500) throw new AiError('خدمة Gemini مشغولة الآن.', 'busy');
+    throw new AiError('تعذّرت المعالجة' + (msg ? ': ' + msg.slice(0, 200) : '.'), 'bad');
+  }
+  const cand = j && j.candidates && j.candidates[0];
+  if (!cand) {
+    if (j && j.promptFeedback && j.promptFeedback.blockReason) throw new AiError('رفض Gemini معالجة هذا المحتوى.', 'blocked');
+    throw new AiError('لم يُرجِع Gemini نتيجة.', 'empty');
+  }
+  const txt = ((cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  if (!txt.trim()) {
+    if (cand.finishReason === 'RECITATION') throw new AiError('توقّف Gemini لأن النص منقول حرفيًا.', 'recitation');
+    if (cand.finishReason === 'SAFETY') throw new AiError('رفض Gemini معالجة هذا الجزء.', 'blocked');
+    throw new AiError('لم يُرجِع Gemini نتيجة.', 'empty');
+  }
+  return { txt, finish: cand.finishReason };
+}
+async function aiTry(build, say, signal) {
+  const models = await modelChain(); let last = null, sawBusy = false, sawQuota = false;
+  for (let mi = 0; mi < models.length; mi++) {
+    for (let at = 0; at < 3; at++) {
+      if (at) {
+        const q = last && last.code === 'quota';
+        say(q ? 'بلغ الحدّ المؤقت، أنتظر قليلًا ثم أكمل…' : 'Gemini مشغول، أعيد المحاولة…');
+        await sleep(q ? 40000 : (at === 1 ? 4000 : 10000), signal);
+      }
+      try { return await build(models[mi]); }
+      catch (e) {
+        last = e;
+        if (e.code === 'abort' || e.code === 'toolarge' || e.code === 'key' || e.code === 'nokey') throw e;
+        if (e.code === 'busy') { sawBusy = true; continue; }
+        if (e.code === 'empty' || e.code === 'parse' || e.code === 'net' || e.code === 'recitation') continue;
+        if (e.code === 'quota') { sawQuota = true; if (e.zero) break; if (at < 1) continue; break; }
+        if (e.code === 'model' || e.code === 'bad') break;
+        throw e;
+      }
+    }
+    if (mi + 1 < models.length) say('أجرّب نموذجًا آخر من Gemini…');
+  }
+  if (sawQuota) throw new AiError('بلغتَ الحدّ المجاني المؤقت. انتظر قليلًا ثم اضغط «الجزء التالي»، أو استعمل طريقة «تطبيق Gemini».', 'quota');
+  if (sawBusy) throw new AiError('خدمة Gemini مشغولة الآن رغم إعادة المحاولة. أعد بعد قليل، أو استعمل طريقة «تطبيق Gemini».', 'busy');
+  throw last || new AiError('تعذّر التوليد.', 'x');
+}
+function looseJSON(t) {
+  t = String(t || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+  try { return JSON.parse(t); } catch (e) {}
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if (s >= 0 && e > s) { try { return JSON.parse(t.slice(s, e + 1)); } catch (er) {} }
+  const a = t.indexOf('['), z = t.lastIndexOf(']');
+  if (a >= 0 && z > a && (s < 0 || a < s)) { try { return { pages: JSON.parse(t.slice(a, z + 1)) }; } catch (er) {} }
+  if (s >= 0) { // رد مقطوع: نحتفظ بما اكتمل من الصفحات
+    const body = t.slice(s); let k = body.length, n = 0;
+    while ((k = body.lastIndexOf('}', k - 1)) > 0 && n++ < 120) {
+      for (const tail of [']}', ']}]}', '}]}', ']}}']) { try { const o = JSON.parse(body.slice(0, k + 1) + tail); if (o && o.pages) return o; } catch (er) {} }
+    }
+  }
+  return null;
+}
+
+/* ================= تجهيز المصدر ================= */
+let PDFC = null;
+async function pdfDoc(m) {
+  await need('pdflib');
+  if (!PDFC || PDFC.id !== m.id) {
+    const buf = await DB.getBlob(m.id + ':file');
+    if (!buf) throw new AiError('لم أجد ملف الكتاب على هذا الجهاز. أعد إضافته من «تعديل البيانات».', 'nofile');
+    PDFC = { id: m.id, doc: await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false }) };
+  }
+  return PDFC.doc;
+}
+async function pdfChunkBytes(m, a, z) {
+  const src = await pdfDoc(m);
+  const out = await PDFLib.PDFDocument.create();
+  const idx = []; for (let i = a; i <= z; i++) idx.push(i - 1);
+  (await out.copyPages(src, idx)).forEach(p => out.addPage(p));
+  return out.save({ useObjectStreams: true });
+}
+async function sourceParts(m, bt, forApp) {
+  if (m.kind === 'pdf') {
+    const bytes = await pdfChunkBytes(m, bt.a, bt.z);
+    if (!forApp && bytes.length > 15e6) throw new AiError('الجزء كبير جدًا.', 'toolarge');
+    const desc = `المرفق ملف PDF فيه الصفحات من ${bt.a} إلى ${bt.z} من ملف الكتاب (الصفحة الأولى في المرفق هي الصفحة ${bt.a} من الملف). في العزو اعتمد رقم الصفحة المطبوع في أسفل الصفحة أو أعلاها إن ظهر، وإلا فرقمها في الملف.`;
+    if (forApp) return { file: new File([bytes], `${m.title.slice(0, 30)} ص${bt.a}-${bt.z}.pdf`, { type: 'application/pdf' }), desc, attach: 'أرفق ملف الـPDF الذي أرسلتَه من زر «أرسل الملف»' };
+    return { parts: [{ inlineData: { mimeType: 'application/pdf', data: await b64(bytes) } }], desc };
+  }
+  const s = (bt.a - 1) * 60, e = bt.z * 60;
+  const url = 'https://www.youtube.com/watch?v=' + m.vid;
+  const desc = `المصدر درس مرئي على يوتيوب: ${url}\nاعمل على المقطع من الدقيقة ${fmtMin(bt.a - 1)} إلى الدقيقة ${fmtMin(bt.z)} فقط. استمع إلى كلام الشيخ بدقّة. في العزو اكتب التوقيت بالدقائق (مثل: الدقيقة ١٢–١٨). إن انتهى الفيديو قبل نهاية المقطع فاجعل "ended": true.`;
+  if (forApp) return { desc, attach: 'لا تحتاج إلى إرفاق شيء؛ رابط الدرس داخل التعليمات' };
+  return { parts: [{ fileData: { fileUri: url } }], video: { startOffset: s + 's', endOffset: e + 's' }, desc };
+}
+
+/* ================= التعليمات ================= */
+function memoPrompt(m, bt, desc, app) {
+  const prev = (m.pages || []).slice(-10).map(p => `- الدرس ${p.lesson}: ${p.title}`).join('\n');
+  const lastLesson = (m.pages || []).length ? m.pages[m.pages.length - 1].lesson : 0;
+  const isSheikh = m.kind === 'yt';
+  return `أنت مؤلّف «مذكّرات دراسية ملوّنة» لطلاب العلم الشرعي، تكتب بالعربية الفصحى فقط.
+المصدر: «${m.title}»${m.author ? ' — ' + m.author : ''}.
+${desc}
+${m.note ? 'ملاحظات المُعِدّ: ' + m.note + '\n' : ''}
+المطلوب: حوّل هذا الجزء إلى نحو ${bt.outN} صفحات من صفحات مذكّرة ملوّنة. كل صفحة موضوع واحد متكامل، مرتّبة بترتيب المصدر، ولا تترك مسألة مهمّة فيه.
+${prev ? `هذه آخر الصفحات التي أنجزتُها من قبل (لا تكرّرها، وأكمل بعدها):\n${prev}\nآخر رقم درس: ${lastLesson}. استمرّ في الترقيم، وابدأ درسًا جديدًا كل ٤–٦ صفحات أو عند بداية باب/فصل جديد.` : 'هذه أول دفعة: ابدأ بالدرس ١، ويمكن أن تكون أول صفحة مدخلًا تعريفيًّا بالموضوع.'}
+
+قواعد المحتوى (مهمّة جدًا):
+١. الأمانة: لا تكتب إلا ما في المصدر. لا تخترع حديثًا ولا أثرًا ولا قولًا ولا تخريجًا ولا رقم صفحة. إن لم يذكر المصدر تخريج الحديث فاكتب اسم الصحابي فقط أو لا تكتب شيئًا.
+٢. الآيات بنصّها الصحيح بين ﴿ ﴾ مع اسم السورة ورقم الآية. الأحاديث بلفظها كما في المصدر.
+٣. التفصيل لا رؤوس الأقلام: التعريفات، والأقسام، والأقوال (القول الأول/الثاني) مع أدلتها، والترجيح، والفوائد، والتنبيهات.
+٤. اكتب بصوت المؤلّف المتكلّم (أذكر، أبيّن، أنبّه)${isSheikh ? '، وانسب الكلام إلى الشيخ عند الحاجة (قال الشيخ…)' : ''}.
+٥. لا تنتقد أحدًا باسمه؛ إن ردّ المصدر على قول فاذكره منسوبًا إلى «بعض المعاصرين» أو «بعض أهل العلم» دون تسمية.
+٦. لا تستعمل الرموز التعبيرية.
+
+قواعد الشكل:
+- كل صفحة من ٥ إلى ٧ كتل، ومجموع نصّها نحو ١٤٠٠–١٨٠٠ حرف (صفحة A4 ممتلئة غير مزدحمة).
+- لا بد في كل صفحة من كتلة مرئية واحدة على الأقل: جدول، أو شجرة تقسيم، أو مقارنة، أو صندوق دليل، أو آية.
+- العنوان قصير جدًا: لا يزيد على ٢٨ حرفًا.
+- "section": اسم الباب أو الكتاب الذي فيه الدرس، في كلمتين أو ثلاث.
+- "src": موضع الصفحة في المصدر، مثل "ص ٢٣–٢٥"${isSheikh ? ' أو "الدقيقة ١٢–١٨"' : ''}، بأرقام عربية.
+- تنسيق داخل النصوص: **كلمة** للتغميق، ==عبارة== للتظليل الأصفر، {r:نص} أحمر، {g:نص} أخضر، {b:نص} أزرق، {o:نص} برتقالي. استعملها باعتدال على الكلمات المفتاحية.
+
+أنواع الكتل (t):
+- {"t":"p","tag":"وسم قصير اختياري مثل: التعريف/الحكم/الأصل","x":"فقرة"}
+- {"t":"verse","x":"آية أو حديث أو بيت مهمّ","s":"المصدر: السورة والآية أو الراوي والمخرّج"}
+- {"t":"dal","h":"الدليل","x":"نص الدليل أو القول المنقول","s":"قائله أو مخرّجه"}
+- {"t":"table","head":["عمود١","عمود٢"],"rows":[["…","…"]],"w":[1,2]}  (٢–٤ أعمدة، ٢–٦ صفوف، w نسب عرض الأعمدة)
+- {"t":"tree","root":"عنوان التقسيم","kids":[{"k":"القسم","d":"شرح قصير"}]}  (٢–٤ أقسام)
+- {"t":"pair","a":{"k":"عنوان","x":"نص"},"b":{"k":"عنوان","x":"نص"}}  (مقارنة أو قولان)
+- {"t":"bullets","items":["…","…"]}  (٢–٥ نقاط)
+- {"t":"poem","lines":[["الشطر الأول","الشطر الثاني"]]}  (لأبيات المنظومات)
+- {"t":"tip","x":"فائدة أو قاعدة أو خلاصة"}
+- {"t":"warn","x":"تنبيه أو خطأ شائع"}
+
+أعِد JSON فقط بهذا الشكل${app ? ' داخل صندوق كود واحد' : ''}:
+{"pages":[{"lesson":${lastLesson || 1},"section":"…","title":"…","src":"…","blocks":[…]}],"ended":false}`;
+}
+
+/* ================= تطبيع النتيجة ================= */
+const BT = ['p', 'verse', 'dal', 'table', 'tree', 'pair', 'bullets', 'poem', 'tip', 'warn'];
+const S = v => String(v ?? '').trim();
+function normPages(o, m) {
+  const arr = (o && Array.isArray(o.pages)) ? o.pages : (Array.isArray(o) ? o : []);
+  let last = (m.pages || []).length ? m.pages[m.pages.length - 1].lesson : 1;
+  const out = [];
+  for (const p of arr) {
+    if (!p || typeof p !== 'object') continue;
+    let lesson = parseInt(String(p.lesson).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
+    if (!(lesson >= last)) lesson = last; if (lesson > last + 1) lesson = last + 1; last = lesson;
+    const blocks = (Array.isArray(p.blocks) ? p.blocks : []).map(b => {
+      if (!b || !BT.includes(b.t)) return null;
+      const x = { t: b.t };
+      if (b.t === 'table') {
+        x.head = (Array.isArray(b.head) ? b.head : []).map(S);
+        x.rows = (Array.isArray(b.rows) ? b.rows : []).filter(Array.isArray).map(r => r.map(S));
+        const n = Math.max(x.head.length, ...x.rows.map(r => r.length), 1);
+        x.head = x.head.length ? Array.from({ length: n }, (_, i) => x.head[i] || '') : [];
+        x.rows = x.rows.map(r => Array.from({ length: n }, (_, i) => r[i] || ''));
+        x.w = Array.isArray(b.w) && b.w.length === n ? b.w.map(v => Math.max(0.5, Math.min(4, +v || 1))) : Array(n).fill(1);
+        if (!x.rows.length) return null;
+      } else if (b.t === 'tree') {
+        x.root = S(b.root); x.kids = (Array.isArray(b.kids) ? b.kids : []).slice(0, 4).map(k => ({ k: S(k && k.k), d: S(k && k.d) })).filter(k => k.k || k.d);
+        if (!x.kids.length) return null;
+      } else if (b.t === 'pair') {
+        x.a = { k: S(b.a && b.a.k), x: S(b.a && b.a.x) }; x.b = { k: S(b.b && b.b.k), x: S(b.b && b.b.x) };
+      } else if (b.t === 'bullets') {
+        x.items = (Array.isArray(b.items) ? b.items : []).map(S).filter(Boolean); if (!x.items.length) return null;
+      } else if (b.t === 'poem') {
+        x.lines = (Array.isArray(b.lines) ? b.lines : []).map(l => Array.isArray(l) ? [S(l[0]), S(l[1])] : [S(l), '']).filter(l => l[0] || l[1]); if (!x.lines.length) return null;
+      } else {
+        x.x = S(b.x); if (!x.x) return null;
+        if (b.s) x.s = S(b.s); if (b.tag) x.tag = S(b.tag); if (b.h) x.h = S(b.h);
+      }
+      return x;
+    }).filter(Boolean);
+    if (!blocks.length) continue;
+    out.push({ id: uid(), lesson, section: S(p.section).slice(0, 40), title: S(p.title).slice(0, 60) || '—', src: S(p.src).slice(0, 80), blocks });
+  }
+  return out;
+}
+
+/* ================= رسم الصفحات ================= */
+const RIBS = ['#1A2A4F', '#00695C', '#6B1D1D', '#3E1F6E', '#0D3C78', '#7A3B0C'];
+const TITLES = ['#00695C', '#7A1F1F', '#1565C0', '#6A1B9A', '#BF360C', '#8D6E00', '#2E7D32', '#AD1457'];
+const KIDC = ['#C62828', '#2E7D32', '#1565C0', '#D9822B'];
+const BULC = ['#2E7D9A', '#C79A6B', '#7CB342', '#8E24AA', '#D9822B'];
+function md(s) {
+  let h = esc(s);
+  h = h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/==(.+?)==/g, '<span class="hl">$1</span>')
+    .replace(/\{(r|g|b|o|pu|t)[:：]([^{}]+?)\}/g, '<span class="$1">$2</span>')
+    .replace(/صلى الله عليه وسلم(?!\S)/g, 'ﷺ');
+  return h;
+}
+function blockHTML(b, i) {
+  switch (b.t) {
+    case 'p': return `<div class="p">${b.tag ? `<span class="tag">${esc(b.tag)}</span>` : ''}${md(b.x)}</div>`;
+    case 'verse': return `<div class="v">${md(b.x)}${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}</div>`;
+    case 'dal': return `<div class="dal"><span class="h">${esc(b.h || 'الدليل')}</span><div>${md(b.x)}</div>${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}</div>`;
+    case 'tip': return `<div class="tip">${md(b.x)}</div>`;
+    case 'warn': return `<div class="warn">${md(b.x)}</div>`;
+    case 'table': {
+      const st = ` style="grid-template-columns:${b.w.map(v => v + 'fr').join(' ')}"`;
+      return `<div class="tbl">${b.head.some(Boolean) ? `<div class="tr th"${st}>${b.head.map(h => `<div class="td">${md(h)}</div>`).join('')}</div>` : ''}${b.rows.map(r => `<div class="tr"${st}>${r.map(c => `<div class="td">${md(c)}</div>`).join('')}</div>`).join('')}</div>`;
+    }
+    case 'tree': return `<div class="tree">${b.root ? `<div class="root">${md(b.root)}</div>` : ''}<div class="kids">${b.kids.map((k, j) => `<div class="kid" style="--kc:${KIDC[j % 4]}"><span class="k">${md(k.k)}</span>${md(k.d)}</div>`).join('')}</div></div>`;
+    case 'pair': return `<div class="box2">${[b.a, b.b].map(o => `<div class="mini"><span class="k">${md(o.k)}</span> ${md(o.x)}</div>`).join('')}</div>`;
+    case 'bullets': return `<div class="bls">${b.items.map((t, j) => `<div class="bl" style="--bc:${BULC[(i + j) % BULC.length]}"><div>${md(t)}</div></div>`).join('')}</div>`;
+    case 'poem': return `<div class="v">${b.lines.map(l => `<div class="l"><span>${md(l[0])}</span><span>${md(l[1])}</span></div>`).join('')}</div>`;
+  }
+  return '';
+}
+function embParts(m) {
+  const w = S(m.short || m.title).split(/\s+/).filter(Boolean);
+  return { a: w[0] || '', b: w.slice(1, 4).join(' ') };
+}
+function colorsOf(m, pg, idx) {
+  const lessons = [...new Set(m.pages.map(p => p.lesson))];
+  const li = Math.max(0, lessons.indexOf(pg.lesson));
+  const first = m.pages.findIndex(p => p.lesson === pg.lesson);
+  return { rc: RIBS[li % RIBS.length], tc: TITLES[(Math.max(0, idx - first) + li) % TITLES.length] };
+}
+function titleSize(t) { const n = S(t).length; return n <= 18 ? 46 : n <= 24 ? 40 : n <= 30 ? 34 : n <= 38 ? 29 : 25; }
+function pageHTML(m, pg, idx, no) {
+  const { rc, tc } = colorsOf(m, pg, idx), e = embParts(m);
+  return `<div class="mp" style="--rc:${rc};--tc:${tc};--tf:${titleSize(pg.title)}px">
+<div class="rib"><b>الدرس ${AR(pg.lesson)}</b>${esc(pg.section || '')}<br>${esc(e.a)}</div>
+<div class="emb"><div class="a">${esc(e.a)}</div><div class="e2">${esc(e.b)}</div></div>
+<div class="ttl">${esc(pg.title)}</div>
+<div class="body"><div class="inner" style="--k:${pg.k || 1}">${pg.blocks.map(blockHTML).join('')}</div></div>
+<div class="foot"><span><b>المصدر:</b> ${esc(m.title)}${pg.src ? ' — ' + esc(pg.src) : ''}</span><span>${AR(no)}</span><span>إعداد: ${esc(m.by || ST.author)}</span></div></div>`;
+}
+function coverHTML(m) {
+  const e = embParts(m), n = S(m.title).length;
+  const cf = n <= 14 ? 68 : n <= 22 ? 58 : n <= 32 ? 48 : 40;
+  const lines = Math.ceil(n * cf * 0.55 / 650);
+  return `<div class="mp cover" style="--rc:${RIBS[0]};--cf:${cf}px;--cst:${360 + lines * cf * 1.3 + 30}px"><div class="fr"></div><div class="fr2"></div>
+<div class="bigemb">${esc(e.a)}</div>
+<div class="ct">${esc(m.title)}</div>
+<div class="cs">${m.subtitle ? esc(m.subtitle) + '<br>' : ''}${m.author ? `<span style="font-size:19px">${m.kind === 'yt' ? 'من دروس' : 'عن كتاب'}: ${esc(m.author)}</span>` : ''}</div>
+<div class="cb"><div class="k">إعداد: ${esc(m.by || ST.author)}</div><div class="d">مذكّرة ملوّنة · ${AR(m.pages.length)} صفحة</div></div></div>`;
+}
+function fahrasItems(m) {
+  const items = []; let last = null;
+  m.pages.forEach((p, i) => {
+    if (p.lesson !== last) { last = p.lesson; items.push({ h: `الدرس ${AR(p.lesson)}${p.section ? ': ' + p.section : ''}` }); }
+    if (!p.cont) items.push({ t: p.title, n: i + 2 });
+  });
+  return items;
+}
+function fahrasHTML(m, cols, k, nk) {
+  const col = list => list.map(x => x.h ? `<div class="fh">${esc(x.h)}</div>` : `<div class="fr2"><span>${esc(x.t)}</span><i></i><b>${AR(x.n)}</b></div>`).join('');
+  return `<div class="mp" style="--rc:${RIBS[0]};--tc:${RIBS[0]};--tf:46px">
+<div class="rib"><b>الفهرس</b>${esc(embParts(m).a)}</div>
+<div class="emb"><div class="a">${esc(embParts(m).a)}</div><div class="e2">${esc(embParts(m).b)}</div></div>
+<div class="ttl">فهرس الموضوعات${nk > 1 ? ' (' + AR(k + 1) + ')' : ''}</div>
+<div class="body"><div class="inner"><div class="fx"><div class="c">${col(cols[0] || [])}</div><div class="c">${col(cols[1] || [])}</div></div></div></div>
+<div class="foot"><span><b>المصدر:</b> ${esc(m.title)}</span><span>${AR(m.pages.length + 2 + k)}</span><span>إعداد: ${esc(m.by || ST.author)}</span></div></div>`;
+}
+
+/* ================= ضبط المساحة (لا يخرج نص عن الصفحة) ================= */
+let fontsReady = null;
+function loadFonts() {
+  return fontsReady || (fontsReady = Promise.all(['16px "Noto Sans Arabic"', 'bold 16px "Noto Sans Arabic"', 'bold 20px Amiri', '20px Lalezar']
+    .map(f => document.fonts.load(f, 'العربية').catch(() => {}))).then(() => document.fonts.ready));
+}
+function overflowOf(html) {
+  const ms = $('#measure'); ms.innerHTML = html;
+  const b = ms.querySelector('.body'), t = ms.querySelector('.ttl');
+  const ov = b.scrollHeight - b.clientHeight;
+  const tov = t ? t.scrollWidth - t.clientWidth : 0;
+  return { ov, tov };
+}
+const KS = [1, 0.96, 0.92, 0.88, 0.85];
+function fitOne(m, p) {
+  // حجم العنوان
+  let tf = titleSize(p.title);
+  for (let i = 0; i < 6; i++) {
+    const r = overflowOf(pageHTML(m, Object.assign({}, p, { k: 1 }), 0, 1).replace(/--tf:\d+px/, `--tf:${tf}px`));
+    if (r.tov <= 1) break; tf -= 3;
+  }
+  p.tf = tf;
+  for (const k of KS) {
+    const r = overflowOf(pageHTML(m, Object.assign({}, p, { k }), 0, 1).replace(/--tf:\d+px/, `--tf:${tf}px`));
+    if (r.ov <= 1) { p.k = k; return true; }
+  }
+  return false;
+}
+const contTitle = t => /\(تابع\)$/.test(t) ? t : t + ' (تابع)';
+async function fitAll(m, pages) {
+  await loadFonts();
+  const out = [], queue = pages.slice();
+  let guard = 0;
+  while (queue.length && guard++ < 400) {
+    const p = queue.shift();
+    if (fitOne(m, p)) { out.push(p); continue; }
+    const carry = [];
+    while (p.blocks.length > 1 && !fitOne(m, p)) carry.unshift(p.blocks.pop());
+    if (!fitOne(m, p)) {
+      const b = p.blocks[0];
+      const key = b.t === 'table' ? 'rows' : b.t === 'bullets' ? 'items' : b.t === 'poem' ? 'lines' : null;
+      if (key && b[key].length > 1) {
+        const h = Math.ceil(b[key].length / 2);
+        carry.unshift(Object.assign({}, b, { [key]: b[key].slice(h) })); b[key] = b[key].slice(0, h);
+        queue.unshift(p); if (carry.length) queue.splice(1, 0, Object.assign({}, p, { id: uid(), title: contTitle(p.title), blocks: carry, cont: true }));
+        continue;
+      }
+      p.k = 0.8;
+    }
+    out.push(p);
+    if (carry.length) queue.unshift(Object.assign({}, p, { id: uid(), title: contTitle(p.title), blocks: carry, cont: true, k: 1 }));
+  }
+  $('#measure').innerHTML = '';
+  return out;
+}
+const withTF = (html, p) => p.tf ? html.replace(/--tf:\d+px/, `--tf:${p.tf}px`) : html;
+function fahrasPages(m) {
+  const items = fahrasItems(m), pages = [];
+  let i = 0;
+  while (i < items.length) {
+    let lo = 1, hi = Math.min(items.length - i, 80), best = 1;
+    while (lo <= hi) { // أكبر عدد يتّسع في الصفحة
+      const mid = (lo + hi) >> 1, chunk = items.slice(i, i + mid), h = Math.ceil(chunk.length / 2);
+      const r = overflowOf(fahrasHTML(m, [chunk.slice(0, h), chunk.slice(h)], 0, 1));
+      if (r.ov <= 1) { best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    let chunk = items.slice(i, i + best);
+    if (chunk.length > 1 && chunk[chunk.length - 1].h && i + best < items.length) chunk = chunk.slice(0, -1);
+    pages.push(chunk); i += chunk.length;
+  }
+  $('#measure').innerHTML = '';
+  return pages.map((c, k) => { const h = Math.ceil(c.length / 2); let a = c.slice(0, h), b = c.slice(h); if (a.length && a[a.length - 1].h) { b.unshift(a.pop()); } return fahrasHTML(m, [a, b], k, pages.length); });
+}
+
+/* ================= التوليد بالمفتاح ================= */
+let RUN = null;
+function runUI(on, t, msg, pct) {
+  $('#runbar').classList.toggle('hidden', !on);
+  if (t != null) $('#runT').textContent = t;
+  if (msg != null) $('#runM').textContent = msg;
+  if (pct != null) $('#runP').style.width = Math.max(3, Math.min(100, pct)) + '%';
+}
+async function genBatchKey(m, signal, say) {
+  const bt = nextBatch(m, 'key'); if (!bt) return null;
+  let src;
+  try { src = await sourceParts(m, bt, false); }
+  catch (e) { if (e.code === 'toolarge') { m.spanCut = (m.spanCut || 1) * 2; await save(m); return genBatchKey(m, signal, say); } throw e; }
+  const prompt = memoPrompt(m, bt, src.desc, false);
+  let lowRes = m.kind === 'yt';
+  const r = await aiTry(async model => {
+    const parts = src.parts.map(p => p.fileData && src.video ? Object.assign({}, p, { videoMetadata: src.video }) : p);
+    try {
+      const res = await gemini(model, parts.concat([{ text: prompt }]), { signal, lowRes });
+      const o = looseJSON(res.txt); if (!o) throw new AiError('وصلت نتيجة غير مفهومة.', 'parse');
+      return o;
+    } catch (e) { if (e.code === 'lowres') { lowRes = false; throw new AiError('', 'busy'); } throw e; }
+  }, say, signal);
+  return { bt, o: r };
+}
+async function addResult(m, bt, o, via) {
+  const pages = normPages(o, m);
+  if (!pages.length) throw new AiError('لم تصل صفحات صالحة من Gemini. أعد المحاولة.', 'parse');
+  const fitted = await fitAll(m, pages);
+  const from = m.pages.length;
+  m.pages.push(...fitted);
+  m.batches = m.batches || [];
+  m.batches.push({ a: bt.a, z: bt.z, from, n: fitted.length, via, at: Date.now() });
+  m.cursor = bt.z;
+  if (o && o.ended && m.kind === 'yt') { m.duration = bt.z * 60; }
+  await save(m);
+  return fitted.length;
+}
+async function runKey(m, all) {
+  if (RUN) { toast('هناك عملية جارية'); return; }
+  const ctrl = new AbortController(); RUN = { id: m.id, ctrl };
+  const tot = totalUnits(m);
+  const say = s => runUI(true, null, s);
+  try {
+    do {
+      const bt = nextBatch(m, 'key'); if (!bt) break;
+      runUI(true, `يكتب Gemini الصفحات (${m.kind === 'pdf' ? 'ص' : 'د'} ${AR(bt.a)}–${AR(bt.z)})…`, 'يقرأ المصدر ويؤلّف الصفحات، قد يستغرق دقيقة أو أكثر.', tot ? (m.cursor || 0) / tot * 100 : 10);
+      const r = await genBatchKey(m, ctrl.signal, say);
+      if (!r) break;
+      const n = await addResult(m, r.bt, r.o, 'key');
+      toast(`أُضيفت ${AR(n)} صفحات ✓`);
+      if (VIEW.id === m.id) renderMemo(m, true);
+      if (all && nextBatch(m, 'key')) await sleep(2500, ctrl.signal);
+    } while (all && !ctrl.signal.aborted);
+    if (!nextBatch(m, 'key')) toast('اكتملت المذكّرة ✓ يمكنك تصديرها PDF', 4000);
+  } catch (e) {
+    if (e.code !== 'abort') openSheet(`<h3>تعذّر التوليد</h3><div class="banner err">${esc(e.message)}</div>
+      <div class="sheet-actions"><button class="btn primary" data-act="genNext">↻ أعد المحاولة</button><button class="btn" data-act="viaApp">📱 استعمل تطبيق Gemini</button></div>`);
+  } finally { RUN = null; runUI(false); if (VIEW.id === m.id) renderMemo(m, true); }
+}
+
+/* ================= التوليد عبر تطبيق Gemini (باشتراكك) ================= */
+const GEMINI_URL = 'https://gemini.google.com/app';
+let APP = null; // { id, bt, prompt, file }
+async function appStart(m) {
+  const bt = nextBatch(m, 'app'); if (!bt) { toast('اكتملت المذكّرة ✓'); return; }
+  toast('يجهّز التعليمات…');
+  const src = await sourceParts(m, bt, true);
+  APP = { id: m.id, bt, prompt: memoPrompt(m, bt, src.desc, true), file: src.file || null };
+  const tot = totalUnits(m);
+  openSheet(`<h3>📱 الجزء التالي عبر Gemini</h3>
+    <div class="hint" style="margin-top:-6px">${m.kind === 'pdf' ? 'صفحات الكتاب' : 'الدقائق'} ${AR(bt.a)}–${AR(bt.z)}${tot ? ' من ' + AR(tot) : ''} · نحو ${AR(bt.outN)} صفحات</div>
+    <div class="step"><b>١</b><div>${APP.file ? 'أرسل ملف هذا الجزء إلى Gemini، ثم ' : ''}انسخ التعليمات وافتح Gemini.${APP.file ? '<button class="btn" data-act="appShare">📤 أرسل الملف إلى Gemini</button>' : ''}<a class="btn primary" href="${GEMINI_URL}" target="_blank" rel="noopener" data-act="appCopy">📋 انسخ التعليمات وافتح Gemini</a></div></div>
+    <div class="step"><b>٢</b><div>في Gemini: ${src.attach}، ثم الصق التعليمات وأرسل. انتظر حتى يكتمل الرد، ثم اضغط زر <b>النسخ</b> الذي في أعلى صندوق الكود.</div></div>
+    <div class="step"><b>٣</b><div>ارجع إلى هنا واضغط:<button class="btn primary" data-act="appPasteGo">📥 الصق النتيجة وأنشئ الصفحات</button></div></div>
+    <label class="fld"><textarea id="apIn" rows="3" dir="auto" placeholder="أو الصق رد Gemini هنا بيدك ثم اضغط «إنشاء»"></textarea></label>
+    <div class="row"><button class="btn" data-act="appApply">إنشاء</button><button class="btn" data-act="closeSheet">إغلاق</button></div>
+    <p class="hint">إن لم يفتح الزر Gemini فافتحه بنفسك والصق فيه؛ فالتعليمات منسوخة. وإن انقطع رد Gemini فاكتب له: «أكمل» ثم انسخ الرد كاملًا.</p>`);
+}
+async function appApply(txt) {
+  const m = APP && M(APP.id); if (!m) { closeSheet(); return; }
+  txt = String(txt || '').trim(); if (!txt) { toast('لم أجد نصًا. انسخ رد Gemini أولًا', 3500); return; }
+  const o = looseJSON(txt);
+  if (!o) { toast('الرد غير مكتمل أو غير مفهوم. انسخ صندوق الكود كاملًا', 4500); return; }
+  closeSheet(); runUI(true, 'ينشئ الصفحات ويضبط مساحتها…', '', 60);
+  try { const n = await addResult(m, APP.bt, o, 'app'); toast(`أُضيفت ${AR(n)} صفحات ✓`, 3000); APP = null; }
+  catch (e) { toast(e.message, 4000); }
+  finally { runUI(false); renderMemo(m, true); }
+}
+
+/* ================= التصدير PDF ================= */
+async function buildPrint(m) {
+  await loadFonts();
+  const html = [coverHTML(m)].concat(m.pages.map((p, i) => withTF(pageHTML(m, p, i, i + 2), p))).concat(m.pages.length ? fahrasPages(m) : []);
+  return html.join('');
+}
+async function exportPDF(m) {
+  if (!m.pages.length) { toast('لا توجد صفحات بعد'); return; }
+  closeSheet(); toast('يجهّز الصفحات للتصدير…');
+  const root = $('#printRoot'); root.innerHTML = await buildPrint(m);
+  const old = document.title; document.title = m.title;
+  const done = () => { root.innerHTML = ''; document.title = old; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  await new Promise(r => setTimeout(r, 400));
+  try { window.print(); } catch (e) { toast('تعذّرت الطباعة هنا. افتح الرابط في Safari أو Chrome.', 4000); }
+}
+function exportSheet(m) {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  openSheet(`<h3>⬇ تصدير PDF</h3>
+    <p class="hint" style="margin-top:-4px">تُصدَّر المذكّرة كاملة: الغلاف، ثم ${AR(m.pages.length)} صفحة، ثم الفهرس، بمقاس A4 والنص فيها نص حقيقي يمكن البحث فيه.</p>
+    ${ios ? `<div class="step"><b>١</b><div>اضغط «تصدير» فتظهر نافذة الطباعة.</div></div>
+    <div class="step"><b>٢</b><div>اضغط زر <b>المشاركة</b> (المربّع والسهم) في أعلى النافذة.</div></div>
+    <div class="step"><b>٣</b><div>اختر <b>حفظ في الملفات</b>، أو أرسله إلى أي تطبيق.</div></div>`
+    : `<div class="step"><b>١</b><div>اضغط «تصدير» فتظهر نافذة الطباعة.</div></div>
+    <div class="step"><b>٢</b><div>في «الطابعة / الوجهة» اختر <b>حفظ بتنسيق PDF</b> (Save as PDF).</div></div>
+    <div class="step"><b>٣</b><div>تأكّد أن «الهوامش» <b>بلا</b>، وأن «رسومات الخلفية» مفعّلة، ثم احفظ.</div></div>`}
+    <div class="sheet-actions"><button class="btn primary" data-act="doExport">⬇ تصدير</button><button class="btn" data-act="closeSheet">إلغاء</button></div>`);
+}
+
+/* ================= الواجهات ================= */
+let VIEW = { name: 'home', id: null };
+function go(name, id) { VIEW = { name, id }; window.scrollTo(0, 0); render(); }
+function render() { if (VIEW.name === 'memo' && M(VIEW.id)) renderMemo(M(VIEW.id)); else renderHome(); }
+function renderHome() {
+  VIEW = { name: 'home', id: null };
+  const list = MEMOS.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  $('#app').innerHTML = `<div class="top"><div class="grow"><h1>صانع المذكّرات الملوّنة</h1><div class="sub">من كتاب PDF أو درس يوتيوب — يعمل بـ Gemini</div></div><button class="icon-btn" data-act="settings" aria-label="الإعدادات">⚙️</button></div>
+  <div class="hero"><h2>مذكّرة ملوّنة في صفحات A4</h2><p>جداول، وتقسيمات، وأدلة، وخرائط — تُكتب دفعةً بعد دفعة حتى نهاية المصدر، ثم تصدّرها PDF مع الغلاف والفهرس.</p></div>
+  <div class="add-grid">
+    <button class="add" data-act="newMemo" data-k="pdf"><span class="ai">📕</span><span><b>من كتاب PDF</b><small>ملف على جهازك</small></span></button>
+    <button class="add" data-act="newMemo" data-k="yt"><span class="ai">▶️</span><span><b>من درس يوتيوب</b><small>الصق رابط الدرس</small></span></button>
+  </div>
+  <div class="section-h">مذكّراتي <small>${AR(list.length)}</small></div>
+  ${list.length ? list.map(m => { const t = totalUnits(m), pc = t ? Math.round((m.cursor || 0) / t * 100) : 0; return `<div class="bk" data-act="open" data-id="${m.id}"><div class="cv" style="background:${m.kind === 'pdf' ? '#0f5e4a' : '#b42318'}">${m.kind === 'pdf' ? '📕' : '▶'}</div><div class="mn"><div class="tt">${esc(m.title)}</div><div class="mt">${AR(m.pages.length)} صفحة · ${DENS[m.density].label}${t ? ` · أُنجز ${AR(pc)}٪ من ${m.kind === 'pdf' ? 'الكتاب' : 'الدرس'}` : ''}</div><div class="bar"><i style="width:${pc}%"></i></div></div></div>`; }).join('') : `<div class="card hint" style="text-align:center">لا توجد مذكّرات بعد. ابدأ من أحد الزرّين في الأعلى.</div>`}`;
+}
+let ZOOM = 1;
+function renderMemo(m, keepScroll) {
+  VIEW = { name: 'memo', id: m.id };
+  const y = window.scrollY, t = totalUnits(m), pc = t ? Math.round((m.cursor || 0) / t * 100) : 0;
+  const nb = nextBatch(m, ST.via === 'key' ? 'key' : 'app');
+  const W = Math.min(document.documentElement.clientWidth - 32, 760) * ZOOM, sc = W / 794;
+  const pv = (html, i, del) => `<div class="pv" style="width:${W}px;height:${Math.round(1123 * sc)}px;contain-intrinsic-size:${W}px ${Math.round(1123 * sc)}px"><div class="sc" style="transform:scale(${sc})">${html}</div>${del ? `<div class="pt"><button data-act="pgMenu" data-i="${i}">⋯</button></div>` : ''}</div>`;
+  $('#app').innerHTML = `<div class="top"><button class="icon-btn" data-act="home" aria-label="رجوع">→</button><div class="grow"><h1>${esc(m.title)}</h1><div class="sub">${m.kind === 'pdf' ? 'كتاب PDF' : 'درس يوتيوب'} · ${DENS[m.density].label}</div></div><button class="icon-btn" data-act="memoMenu" aria-label="خيارات">⋯</button></div>
+  <div class="card"><div class="stat"><span>الصفحات: <b>${AR(m.pages.length)}</b>${estPages(m) ? ` من نحو ${AR(estPages(m))}` : ''}</span><span>المنجز: <b>${t ? AR(pc) + '٪' : '—'}</b>${t ? ` (${m.kind === 'pdf' ? 'ص' : 'د'} ${AR(m.cursor || 0)} من ${AR(t)})` : ''}</span></div><div class="bar"><i style="width:${pc}%"></i></div>
+  <div class="set-row" style="margin-bottom:0"><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📱 تطبيق Gemini (اشتراكك)</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بالمفتاح</button></div></div></div>
+  <div class="tools">
+    <button class="btn primary" data-act="genNext" ${nb ? '' : 'disabled'}><span>▶</span>${m.pages.length ? 'الجزء التالي' : 'ابدأ التوليد'}</button>
+    <button class="btn" data-act="genAll" ${nb && ST.via === 'key' ? '' : 'disabled'}><span>⏩</span>توليد الكل</button>
+    <button class="btn gold" data-act="export" ${m.pages.length ? '' : 'disabled'}><span>⬇</span>تصدير PDF</button>
+  </div>
+  ${!nb && m.pages.length ? '<div class="banner">اكتملت المذكّرة ✓ صدّرها PDF، أو احذف آخر جزء وأعد توليده إن أردت.</div>' : ''}
+  ${ST.via === 'key' && !ST.key ? '<div class="banner">الطريقة التلقائية تحتاج مفتاح Gemini — أضفه من ⚙️، أو اختر «تطبيق Gemini».</div>' : ''}
+  <div class="row" style="justify-content:center;margin:6px 0 12px"><button class="btn sm" data-act="zoom" data-v="-1">－</button><span class="hint" style="margin:0">حجم العرض</span><button class="btn sm" data-act="zoom" data-v="1">＋</button></div>
+  <div id="pages">${pv(coverHTML(m), -1, false)}${m.pages.map((p, i) => pv(withTF(pageHTML(m, p, i, i + 2), p), i, true)).join('')}</div>
+  ${m.pages.length ? '' : `<div class="card hint" style="text-align:center">اضغط «ابدأ التوليد» لتُكتب أول دفعة من الصفحات.<br>${estPages(m) ? `المتوقّع نحو ${AR(estPages(m))} صفحة للمصدر كاملًا.` : ''}</div>`}`;
+  if (keepScroll) window.scrollTo(0, y);
+}
+function memoForm(kind, m) {
+  m = m || {};
+  const d = m.density || 'mid';
+  openSheet(`<h3>${m.id ? 'تعديل بيانات المذكّرة' : kind === 'pdf' ? '📕 مذكّرة من كتاب PDF' : '▶️ مذكّرة من درس يوتيوب'}</h3>
+    ${kind === 'pdf' ? `<label class="fld"><span>ملف الكتاب (PDF)${m.id ? ' — اتركه فارغًا للإبقاء على الملف' : ''}</span><input id="fFile" type="file" accept="application/pdf,.pdf"></label>`
+    : `<label class="fld"><span>رابط الدرس على يوتيوب</span><input id="fUrl" dir="ltr" placeholder="https://youtu.be/…" value="${m.vid ? 'https://youtu.be/' + m.vid : ''}"></label>
+       <label class="fld"><span>مدة الدرس بالدقائق (تُعرف وحدها غالبًا)</span><input id="fDur" type="number" inputmode="numeric" value="${m.duration ? Math.ceil(m.duration / 60) : ''}"></label>`}
+    <label class="fld"><span>عنوان المذكّرة</span><input id="fTitle" value="${esc(m.title || '')}" placeholder="${kind === 'pdf' ? 'يُؤخذ من اسم الملف إن تركته' : 'يُؤخذ من عنوان الدرس إن تركته'}"></label>
+    <div class="two"><label class="fld"><span>${kind === 'pdf' ? 'المؤلف' : 'الشيخ'}</span><input id="fAuthor" value="${esc(m.author || '')}"></label>
+    <label class="fld"><span>الشعار (كلمة أو كلمتان)</span><input id="fShort" value="${esc(m.short || '')}" placeholder="مثل: أشراط الساعة"></label></div>
+    <label class="fld"><span>سطر تحت العنوان في الغلاف (اختياري)</span><input id="fSub" value="${esc(m.subtitle || '')}"></label>
+    <div class="set-row"><div class="lab">حجم المذكّرة</div><div class="seg" id="fDens">${Object.entries(DENS).map(([k, v]) => `<button class="${d === k ? 'on' : ''}" data-act="pickDens" data-v="${k}">${v.label} <small>(صفحة لكل ${AR(v[kind])} ${kind === 'pdf' ? 'ص' : 'د'})</small></button>`).join('')}</div></div>
+    <label class="fld"><span>ملاحظات لـ Gemini (اختياري)</span><textarea id="fNote" rows="2" placeholder="مثل: ركّز على الأدلة والترجيح، واذكر أقوال المالكية">${esc(m.note || '')}</textarea></label>
+    <div class="sheet-actions"><button class="btn primary" data-act="saveMemo" data-k="${kind}" data-id="${m.id || ''}">${m.id ? 'حفظ' : 'إنشاء المذكّرة'}</button><button class="btn" data-act="closeSheet">إلغاء</button></div>`);
+}
+async function saveMemo(kind, id) {
+  const old = id ? M(id) : null;
+  const dens = ($('#fDens .on') || {}).dataset ? $('#fDens .on').dataset.v : 'mid';
+  const m = old || { id: uid(), kind, pages: [], batches: [], cursor: 0, created: Date.now() };
+  m.title = $('#fTitle').value.trim(); m.author = $('#fAuthor').value.trim(); m.short = $('#fShort').value.trim();
+  m.subtitle = $('#fSub').value.trim(); m.note = $('#fNote').value.trim(); m.density = dens || 'mid'; m.by = ST.author;
+  if (kind === 'pdf') {
+    const f = $('#fFile').files[0];
+    if (!f && !old) { toast('اختر ملف PDF'); return; }
+    if (f) {
+      toast('يقرأ الملف…', 6000);
+      try {
+        await need('pdflib');
+        const buf = new Uint8Array(await f.arrayBuffer());
+        const doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
+        m.pageCount = doc.getPageCount(); await DB.putBlob(m.id + ':file', buf); PDFC = null;
+        if (!m.title) m.title = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+      } catch (e) { toast('تعذّرت قراءة الملف. تأكّد أنه PDF سليم.', 4000); return; }
+    }
+  } else {
+    const vid = ytId($('#fUrl').value);
+    if (!vid) { toast('الصق رابط يوتيوب صحيحًا'); return; }
+    m.vid = vid;
+    const dm = parseInt($('#fDur').value, 10);
+    if (dm > 0) m.duration = dm * 60;
+    if (!m.duration || !m.title) {
+      toast('يتعرّف على الدرس…', 9000);
+      const inf = await ytInfo(vid);
+      if (!m.duration && inf.dur) m.duration = Math.round(inf.dur);
+      if (!m.title && inf.title) m.title = inf.title;
+    }
+    if (!m.duration) { toast('لم أعرف مدة الدرس. اكتبها بالدقائق.', 4000); return; }
+    if (!m.title) m.title = 'درس مرئي';
+  }
+  if (!m.short) m.short = m.title.split(/\s+/).slice(0, 2).join(' ');
+  m.spanCut = 0;
+  await save(m); if (!old) MEMOS.push(m);
+  closeSheet(); go('memo', m.id);
+}
+function settingsSheet() {
+  openSheet(`<h3>⚙️ الإعدادات</h3>
+    <label class="fld"><span>الاسم في «إعداد:»</span><input id="sAuthor" value="${esc(ST.author)}"></label>
+    <div class="set-row"><div class="lab">الطريقة الافتراضية</div><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📱 تطبيق Gemini (اشتراكك)</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بالمفتاح</button></div></div>
+    <label class="fld"><span>مفتاح Gemini API (للطريقة التلقائية)</span><input id="sKey" dir="ltr" value="${esc(ST.key)}" placeholder="AIza…"></label>
+    <p class="hint" style="margin-top:-4px">من aistudio.google.com/apikey — إن كان عندك مفتاح في «مستخرج الفوائد» أو «مكتبتي الصوتية» أُخذ تلقائيًا.</p>
+    <label class="fld"><span>النموذج</span><select id="sModel"><option value="auto">تلقائي: الأقوى المتاح، ثم الأسرع</option>${ST.model !== 'auto' ? `<option value="${esc(ST.model)}" selected>${esc(ST.model)}</option>` : ''}</select></label>
+    <div class="row"><button class="btn" data-act="testKey">اختبار المفتاح وجلب النماذج</button></div>
+    <div class="sheet-actions"><button class="btn primary" data-act="saveSettings">حفظ</button><button class="btn" data-act="closeSheet">إغلاق</button></div>`);
+}
+
+/* ================= الأحداث ================= */
+const ACT = {
+  home: () => go('home'),
+  open: el => go('memo', el.dataset.id),
+  settings: settingsSheet,
+  closeSheet,
+  newMemo: el => memoForm(el.dataset.k),
+  pickDens: el => { el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
+  saveMemo: el => saveMemo(el.dataset.k, el.dataset.id),
+  setVia: el => { ST.via = el.dataset.v; saveST(); el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); if (VIEW.name === 'memo' && $('#sheet').classList.contains('hidden')) render(); },
+  genNext: () => { closeSheet(); const m = M(VIEW.id); if (!m) return; if (ST.via === 'key') runKey(m, false); else appStart(m).catch(e => toast(e.message, 4000)); },
+  genAll: () => { const m = M(VIEW.id); if (m) runKey(m, true); },
+  viaApp: () => { ST.via = 'app'; saveST(); closeSheet(); const m = M(VIEW.id); if (m) { render(); appStart(m).catch(e => toast(e.message, 4000)); } },
+  stopRun: () => { if (RUN) RUN.ctrl.abort(); },
+  appCopy: () => APP && copyText(APP.prompt, 'نُسخت التعليمات ✓ الصقها في Gemini'),
+  appShare: async () => {
+    const f = APP && APP.file; if (!f) return;
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 3000);
+    toast('نُزّل الملف — أرفقه في Gemini', 3500);
+  },
+  appPasteGo: async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch (e) {}
+    if (!t) { toast('لم أستطع القراءة من الحافظة. الصق الرد في الخانة ثم اضغط «إنشاء»', 4500); $('#apIn') && $('#apIn').focus(); return; }
+    appApply(t);
+  },
+  appApply: () => appApply($('#apIn').value),
+  export: () => { const m = M(VIEW.id); if (m) exportSheet(m); },
+  doExport: () => { const m = M(VIEW.id); if (m) exportPDF(m); },
+  zoom: el => { ZOOM = Math.max(0.5, Math.min(1, ZOOM + (+el.dataset.v) * 0.25)); renderMemo(M(VIEW.id), true); },
+  pgMenu: el => {
+    const i = +el.dataset.i;
+    openSheet(`<h3>الصفحة ${AR(i + 2)}</h3>
+      <button class="menu-item" data-act="pgTitle" data-i="${i}">✏️ تعديل العنوان</button>
+      <button class="menu-item danger" data-act="pgDel" data-i="${i}">🗑 حذف هذه الصفحة</button>`);
+  },
+  pgTitle: async el => {
+    const m = M(VIEW.id), p = m.pages[+el.dataset.i]; const t = prompt('العنوان الجديد', p.title);
+    if (t && t.trim()) { p.title = t.trim(); delete p.tf; const [f] = await fitAll(m, [p]); Object.assign(p, f); await save(m); closeSheet(); renderMemo(m, true); }
+  },
+  pgDel: async el => { const m = M(VIEW.id); m.pages.splice(+el.dataset.i, 1); (m.batches || []).forEach(b => { if (b.from > +el.dataset.i) b.from--; }); await save(m); closeSheet(); renderMemo(m, true); toast('حُذفت الصفحة'); },
+  memoMenu: () => {
+    const m = M(VIEW.id), lb = (m.batches || []).slice(-1)[0];
+    openSheet(`<h3>${esc(m.title)}</h3>
+      <button class="menu-item" data-act="editMemo">✏️ تعديل البيانات والحجم</button>
+      ${lb ? `<button class="menu-item" data-act="undoBatch">↩️ احذف آخر جزء (${m.kind === 'pdf' ? 'ص' : 'د'} ${AR(lb.a)}–${AR(lb.z)}) لإعادة توليده</button>` : ''}
+      <button class="menu-item" data-act="copyPrompt">📋 نسخ تعليمات الجزء التالي</button>
+      <button class="menu-item danger" data-act="delMemo">🗑 حذف المذكّرة</button>`);
+  },
+  editMemo: () => { const m = M(VIEW.id); memoForm(m.kind, m); },
+  undoBatch: async () => {
+    const m = M(VIEW.id), lb = m.batches.pop(); if (!lb) return;
+    m.pages.splice(lb.from, lb.n); m.cursor = lb.a - 1; await save(m); closeSheet(); renderMemo(m, true); toast('حُذف آخر جزء ✓ اضغط «الجزء التالي» لإعادته');
+  },
+  copyPrompt: async () => { const m = M(VIEW.id), bt = nextBatch(m, ST.via === 'key' ? 'key' : 'app'); if (!bt) { toast('اكتملت المذكّرة'); return; } const s = await sourceParts(m, bt, true); copyText(memoPrompt(m, bt, s.desc, true), 'نُسخت التعليمات ✓'); },
+  delMemo: async () => {
+    const m = M(VIEW.id); if (!confirm('حذف المذكّرة «' + m.title + '» نهائيًا؟')) return;
+    await DB.del(m.id); await DB.delBlob(m.id + ':file'); MEMOS = MEMOS.filter(x => x.id !== m.id); closeSheet(); go('home');
+  },
+  testKey: async () => {
+    const k = $('#sKey').value.trim(); if (!k) { toast('الصق المفتاح أولًا'); return; }
+    ST.key = k; MODEL_CACHE = null; toast('يختبر…');
+    const list = await listModels();
+    if (!list.length) { toast('المفتاح لا يعمل ✗', 3500); return; }
+    $('#sModel').innerHTML = `<option value="auto">تلقائي: الأقوى المتاح، ثم الأسرع</option>` + list.map(x => `<option value="${esc(x.id)}" ${ST.model === x.id ? 'selected' : ''}>${esc(x.id)}</option>`).join('');
+    toast('المفتاح يعمل ✓ اختر النموذج أو اتركه تلقائيًا', 3500);
+  },
+  saveSettings: () => { ST.author = $('#sAuthor').value.trim() || 'علي بشير باوه'; ST.key = $('#sKey').value.trim(); ST.model = $('#sModel').value || 'auto'; MODEL_CACHE = null; saveST(); closeSheet(); render(); toast('حُفظت الإعدادات ✓'); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = ACT[el.dataset.act]; if (!f) return;
+  if (el.tagName === 'A' && el.dataset.act === 'appCopy') { f(el); return; } // يُترك الرابط يفتح Gemini
+  e.preventDefault(); f(el);
+});
+$('#sheetBg').addEventListener('click', closeSheet);
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (VIEW.name === 'memo') renderMemo(M(VIEW.id), true); }, 250); });
+
+/* ================= البدء ================= */
+(async () => {
+  try { MEMOS = await DB.all(); } catch (e) { MEMOS = []; }
+  MEMOS.forEach(m => { m.pages = m.pages || []; m.density = m.density || 'mid'; });
+  render();
+  loadFonts().then(() => { if (VIEW.name === 'memo') renderMemo(M(VIEW.id), true); });
+})();
+</script>
+</body>
+</html>
