@@ -56,6 +56,7 @@ const ACT = {
       <div class="lab hint" style="margin:4px 0 6px">✨ أعد كتابة الصفحة بالذكاء الاصطناعي:</div>
       <div class="chips">${['بسّطها لعامّة الناس', 'اجعلها أوسع وأكثر تفصيلًا', 'اختصرها في نقاط', 'أضف جدولًا يلخّصها', 'حوّلها إلى شجرة تقسيم', 'أضف أمثلة توضيحية'].map(t => `<button data-act="pgRw" data-i="${i}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <div class="row" style="margin:8px 0 6px"><input id="rwIn" class="inp" placeholder="أو اكتب طلبك…"><button class="btn sm" data-act="pgRwC" data-i="${i}">أرسل</button></div>
+      <button class="menu-item" data-act="pgTash" data-i="${i}">✨ شكّل هذه الصفحة واجعلها بلساني — بالشكل نفسه</button>
       <button class="menu-item" data-act="pgTitle" data-i="${i}">✏️ تعديل العنوان</button>
       <button class="menu-item danger" data-act="pgDel" data-i="${i}">🗑 حذف هذه الصفحة</button>`);
   },
@@ -79,6 +80,7 @@ const ACT = {
   memoMenu: () => {
     const m = cur(), lb = (m.batches || []).slice(-1)[0];
     openSheet(`<h3>${esc(m.title)}</h3>
+      ${m.raw.some(p => !p.voc) ? `<button class="menu-item" data-act="tashMemo">✨ شكّل المذكّرة واجعلها بلساني — بالشكل نفسه (${AR(m.raw.filter(p => !p.voc).length)} صفحة)</button>` : ''}
       <button class="menu-item" data-act="editMemo">✏️ تعديل البيانات والحجم</button>
       ${lb ? `<button class="menu-item" data-act="undoBatch">↩️ احذف آخر دفعة (${m.kind === 'web' ? 'الصفحة كلها' : KINDS[m.kind].unit + ' ' + AR(lb.a) + '–' + AR(lb.z)}) لإعادة توليدها</button>` : ''}
       ${m.raw.some(p => p.extra === 'summary') ? '<button class="menu-item" data-act="delSummary">🗺️ احذف صفحات الخلاصة</button>' : ''}
@@ -87,6 +89,8 @@ const ACT = {
       <button class="menu-item danger" data-act="delMemo">🗑 حذف المذكّرة</button>`);
   },
   editMemo: () => { const m = cur(); memoForm(m.kind, m); },
+  tashMemo: () => { closeSheet(); tashMemo(cur()); },
+  pgTash: el => { const m = cur(), r = m.raw.find(p => p.id === m.pages[+el.dataset.i].rawId); closeSheet(); if (!r) return; delete r.voc; tashMemo(m, [r]); },
   undoBatch: async () => {
     const m = cur(), lb = m.batches.pop(); if (!lb) return;
     m.raw = m.raw.filter(p => p.batch !== lb.id); m.cursor = lb.a - 1;

@@ -217,7 +217,7 @@ function normPages(o, m, opt) {
     else if (!(lesson > 0)) lesson = last;
     const blocks = (Array.isArray(p.blocks) ? p.blocks : []).map(normBlock).filter(Boolean);
     if (!blocks.length) continue;
-    out.push({ id: uid(), lesson, section: cutH(p.section, 40), title: cutH(p.title, 60) || '—', src: S(p.src).slice(0, 80), blocks });
+    out.push({ id: uid(), lesson, section: cutH(p.section, 40), title: cutH(p.title, 60) || '—', src: S(p.src).slice(0, 80), blocks, voc: 1 });
   }
   return out;
 }
@@ -369,6 +369,74 @@ async function rewritePage(m, di, ins) {
   };
   if (ST.via === 'key') return task('يعيد Gemini كتابة الصفحة…', async (signal, say) => { say('«' + ins + '»', 40); await apply(await askGemini([], rewritePrompt(m, pg, ins, false), { fast: true }, signal, say)); });
   appSheet({ kind: 'text', title: 'إعادة كتابة الصفحة', sub: esc(ins), prompt: rewritePrompt(m, pg, ins, true), apply: async t => { const o = looseJSON(t); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
+}
+/* ================= تشكيل مذكّرة قائمة بالشكل نفسه ================= */
+const noHarakat = t => String(t || '').replace(/[ً-ٰٟۖ-ۭـ]/g, '');
+function tashPrompt(m, pages, app) {
+  const data = pages.map(p => ({ id: p.id, lesson: p.lesson, section: p.section, title: p.title, src: p.src, blocks: p.blocks }));
+  return `هذه ${AR(pages.length)} ${pages.length > 2 ? 'صفحات' : 'صفحة'} من مذكّرة دراسية ملوّنة بعنوان «${m.title}»، بصيغة JSON:
+${JSON.stringify({ pages: data })}
+
+المطلوب أمران فقط، مع إبقاء كل شيء آخر كما هو تمامًا:
+١. التشكيل: اشكُل كل النصوص شكلًا تامًّا صحيحًا (العنوان، والقسم، والفقرات، والنقاط، والجداول، والبطاقات، والأشجار)، ولا سيّما أواخر الكلمات بحسب موقعها الإعرابي (الضمّة والفتحة والكسرة والسكون والتنوين والشدّة)، حتى يقرأها القارئ بلا لحن. والآيات بضبط المصحف كاملًا. لا تترك كلمة بلا حركة آخرها.
+٢. الصوت: كل عبارة تُشير إلى صاحب الدرس أو المؤلّف، مثل «قال الشيخ» و«ذكر المحاضر» و«استشهد الشيخ» و«بيّن المؤلّف» و«تكلّم الشيخ» و«يرى الشارح»، حوّلها إلى صيغة المتكلّم بلساني أنا المُعِدّ (أبيّن، أذكر، أنبّه، أستدلّ…) أو اعرض الكلام مباشرة. أمّا أقوال العلماء الذين ينقل عنهم (كالنووي ومالك وابن تيمية) فتبقى منسوبة إليهم.
+
+ممنوع منعًا باتًّا: تغيير عدد الصفحات، أو عدد الكتل أو ترتيبها أو أنواعها، أو حذف جملة أو اختصارها، أو إضافة معلومة، أو تغيير الأرقام، أو تغيير "id" و"lesson" و"src". وعلامات التنسيق (**…** و==…== و{r:…} و{g:…} و{b:…} و{o:…}) تبقى في مواضعها حول الكلمات نفسها.
+
+أعِد JSON فقط بالشكل نفسه${app ? ' داخل صندوق كود واحد' : ''}: {"pages":[{"id":"…","lesson":…,"section":"…","title":"…","src":"…","blocks":[…]}]}`;
+}
+const tashTodo = (m, skip) => m.raw.filter(p => !p.voc && !(skip && skip.has(p.id)));
+async function tashApply(m, group, o) {
+  const arr = (o && Array.isArray(o.pages)) ? o.pages : [];
+  let n = 0;
+  group.forEach((pg, k) => {
+    const got = arr.find(x => x && x.id === pg.id) || (arr.length === group.length ? arr[k] : null); if (!got) return;
+    const np = normPages({ pages: [got] }, m, { lesson: pg.lesson, keepLesson: true })[0]; if (!np) return;
+    // حماية من الاختصار: لا نقبل صفحة نقص نصّها كثيرًا عن الأصل
+    if (noHarakat(pageText(np)).length < noHarakat(pageText(pg)).length * 0.85) return;
+    const ri = m.raw.findIndex(p => p.id === pg.id); if (ri < 0) return;
+    m.raw[ri] = Object.assign({}, pg, { section: np.section || pg.section, title: np.title || pg.title, blocks: np.blocks, voc: 1 });
+    n++;
+  });
+  await relayout(m); await save(m);
+  return n;
+}
+async function tashMemo(m, only) {
+  const total = m.raw.length;
+  if (ST.via === 'key') {
+    return task('يشكّل Gemini المذكّرة بالشكل نفسه…', async (signal, say) => {
+      const skip = new Set(); let ok = 0;
+      while (!signal.aborted) {
+        const g = only ? only.filter(p => !skip.has(p.id) && !p.voc) : tashTodo(m, skip).slice(0, 3);
+        if (!g.length) break;
+        const left = tashTodo(m).length;
+        say(only ? 'يشكّل الصفحة…' : `بقي ${AR(left)} من ${AR(total)} صفحة`, (total - left) / total * 100);
+        const o = await askGemini([], tashPrompt(m, g, false), {}, signal, say);
+        const n = await tashApply(m, g, o); ok += n;
+        g.forEach(p => skip.add(p.id));
+        if (VIEW.name === 'memo') renderMemo(m, true);
+        if (only) break;
+      }
+      const rest = tashTodo(m).length;
+      toast(rest && !only ? `شُكّلت ${AR(ok)} صفحة، وبقيت ${AR(rest)} لم تكتمل — أعد المحاولة لها` : 'اكتمل التشكيل ✓', 4000);
+    });
+  }
+  const g = only || tashTodo(m).slice(0, 5);
+  if (!g.length) { toast('المذكّرة مشكولة كلها ✓'); return; }
+  const left = tashTodo(m).length;
+  appSheet({
+    kind: 'text', title: '✨ تشكيل المذكّرة بالشكل نفسه',
+    sub: only ? 'هذه الصفحة' : `${AR(g.length)} صفحات · بقي ${AR(left)} من ${AR(total)}`,
+    prompt: tashPrompt(m, g, true),
+    apply: async t => {
+      const o = looseJSON(t); if (!o) throw new AiError('الرد غير مكتمل أو غير مفهوم. انسخ صندوق الكود كاملًا.');
+      const n = await tashApply(m, g, o);
+      if (!n) throw new AiError('لم تصل صفحات صالحة، أو اختُصر النص. أعد المحاولة.');
+      const rest = tashTodo(m).length;
+      toast(`شُكّلت ${AR(n)} صفحة ✓${rest && !only ? ' — بقي ' + AR(rest) : ''}`, 3000);
+      if (rest && !only) setTimeout(() => tashMemo(m), 900);
+    }
+  });
 }
 const TSPAN = 15;
 function nextTBatch(m) {
