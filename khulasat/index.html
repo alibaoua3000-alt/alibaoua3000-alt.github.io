@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="خلاصات الكتب">
+<meta name="theme-color" content="#7a2e1d">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sheet.css?v=1">
+<title>صانع خلاصات الكتب</title>
+<style>
+:root{
+  --bg:#f6f1e8;--card:#fff;--card2:#fbf8f2;--text:#24201c;--muted:#6f675e;--line:#e6ded2;
+  --accent:#7a2e1d;--accent-ink:#fff;--accent-soft:#f6e6df;--gold:#c9962e;--ok:#15803d;--danger:#b42318;
+  --shadow:0 1px 2px rgba(40,20,10,.05),0 6px 20px rgba(40,20,10,.07);
+  --r:16px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:"IBM Plex Sans Arabic",-apple-system,system-ui,"Geeza Pro",sans-serif;font-size:16px;line-height:1.6;
+  padding:calc(var(--safe-t) + 4px) 0 calc(var(--safe-b) + 96px);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+input,select,textarea{font-size:16px}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 0 6px}
+header.top .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:"Aref Ruqaa";font-size:26px;flex:none}
+header.top h1{font-family:"Aref Ruqaa",serif;font-size:27px;margin:0;line-height:1.1}
+header.top small{display:block;color:var(--muted);font-size:13px;font-family:"IBM Plex Sans Arabic"}
+header.top .sp{flex:1}
+.icbtn{width:44px;height:44px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:20px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(var(--safe-b) + 6px)}
+.tabs button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;color:var(--muted);padding:4px 0;border-radius:12px}
+.tabs button b{font-size:22px;line-height:1.2;font-weight:400}
+.tabs button.on{color:var(--accent);background:var(--accent-soft)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.lbl{font-size:14px;color:var(--muted);margin:10px 0 6px;display:block}
+.in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card2);outline:none;min-height:46px}
+.in:focus{border-color:var(--accent)}
+textarea.in{resize:vertical;line-height:1.7}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card2);font-size:15px;min-height:42px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.btn{border-radius:12px;padding:10px 16px;background:var(--card2);border:1.5px solid var(--line);font-weight:600;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.big{width:100%;font-size:18px;min-height:56px;border-radius:14px}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.hint{font-size:13.5px;color:var(--muted);line-height:1.6}
+details.opts summary{cursor:pointer;font-weight:600;padding:6px 0;list-style:none}
+details.opts summary::before{content:"⚙️ "}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* اختيار التصميم */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px}
+.th{border:2px solid var(--line);border-radius:14px;padding:6px;background:var(--card2);text-align:center;font-size:13.5px;font-weight:600}
+.th.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.th .sw{height:46px;border-radius:9px;margin-bottom:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;align-content:center}
+.th .sw i{height:12px;border-radius:4px;display:block}
+.th .sw span{grid-column:1/-1;font-size:15px;line-height:1.1;font-weight:700}
+/* المعاينة */
+.pv{position:relative;width:100%;overflow:hidden;border-radius:12px;box-shadow:var(--shadow);background:#fff}
+.pv>.scaler{transform-origin:top right;position:absolute;top:0;right:0}
+.pv.editing .ks [data-p]{outline:2px dashed rgba(201,150,46,.7);outline-offset:2px;border-radius:4px;cursor:text}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.toolbar .btn{flex:1 1 auto}
+/* المكتبة */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.li{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;text-align:right;display:flex;flex-direction:column;position:relative}
+.li .cv{height:86px;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-weight:700;line-height:1.35;font-size:17px}
+.li .mt{padding:8px 10px;font-size:13px;color:var(--muted);line-height:1.45}
+.li .mt b{display:block;color:var(--text);font-size:14px}
+.li .ck{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:15px}
+.li.sel .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.li.bad .cv{background:#fde8e8!important;color:var(--danger)!important}
+.grp{font-weight:700;margin:18px 2px 8px;display:flex;align-items:center;gap:8px;font-size:15px}
+.grp .n{color:var(--muted);font-weight:400;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+/* الدفعة */
+.qlist{margin:8px 0 0;padding:0;list-style:none}
+.qlist li{display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.qlist li .s{width:26px;text-align:center;flex:none}
+.qlist li .t{flex:1}
+.qlist li small{color:var(--muted)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+/* الصفائح والتنبيهات */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;
+  padding:8px 18px calc(var(--safe-b) + 18px);max-width:720px;margin:0 auto;box-shadow:0 -10px 30px rgba(0,0,0,.15);-webkit-overflow-scrolling:touch}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet h3{margin:4px 0 10px;font-size:19px}
+.hidden{display:none!important}
+.step{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+.step>b{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;font-size:14px}
+.step>div{flex:1;display:flex;flex-direction:column;gap:8px}
+.ailist{display:grid;gap:8px}
+.aiopt{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:right;background:var(--card2)}
+.aiopt.on{border-color:var(--accent);background:var(--accent-soft)}
+.aiopt small{display:block;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 92px);transform:translate(-50%,20px);background:#24201c;color:#fff;padding:10px 16px;border-radius:12px;
+  font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#busy{position:fixed;inset:0;z-index:50;background:rgba(246,241,232,.88);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;text-align:center}
+#busy .sp{width:46px;height:46px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+#busy b{font-size:18px}#busy small{color:var(--muted);max-width:420px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.outimg{width:100%;border-radius:10px;box-shadow:var(--shadow);display:block}
+.err{background:#fde8e8;color:var(--danger);border-radius:12px;padding:10px 12px;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#renderHost{position:absolute;top:0;left:-30000px;width:1150px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">خ</div>
+    <div><h1>خلاصات الكتب</h1><small>اكتب العنوان فقط… ويُلخَّص في صورة</small></div>
+    <div class="sp"></div>
+    <button class="icbtn" data-act="settings" aria-label="الإعدادات">⚙️</button>
+  </header>
+  <main id="app"></main>
+</div>
+<nav class="tabs">
+  <button data-act="tab" data-v="new" class="on"><b>✨</b>خلاصة جديدة</button>
+  <button data-act="tab" data-v="batch"><b>📚</b>دفعة كاملة</button>
+  <button data-act="tab" data-v="lib"><b>🗂️</b>مكتبتي</button>
+</nav>
+<div id="sheetBg" class="sheet-bg hidden" data-act="closeSheet"></div>
+<div id="sheet" class="sheet hidden"></div>
+<div id="busy" class="hidden"><div class="sp"></div><b id="busyT">يعمل…</b><small id="busyS"></small><button class="btn sm" data-act="cancel">إيقاف</button></div>
+<div id="toast"></div>
+<div id="renderHost" aria-hidden="true"></div>
+<script src="core.js?v=1"></script>
+<script src="ai.js?v=1"></script>
+<script src="seed.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* ورقة الخلاصة: عرضها الطبيعي 1150px، والارتفاع بحسب المحتوى */
+.ks{width:1150px;padding:22px 22px 20px;font-family:var(--bf),"Amiri",serif;color:var(--ink);background:var(--bg);direction:rtl;position:relative;overflow:hidden;line-height:1.5}
+.ks *{box-sizing:border-box;margin:0;padding:0}
+.ks .tf{font-family:var(--tf),"Aref Ruqaa",serif;font-weight:var(--tw,700)}
+.ks .top{display:grid;grid-template-columns:325px minmax(0,1fr) 325px;gap:22px;align-items:stretch;position:relative}
+.ks .box{border:2px solid var(--line);border-radius:7px 11px 8px 10px;background:var(--card);padding:16px 18px;position:relative;box-shadow:2px 3px 0 rgba(0,0,0,.05)}
+.ks .bl{font-size:25px;display:inline-block;margin-bottom:6px;line-height:1.5}
+.ks .under{border-bottom:3px solid currentColor;padding:0 4px 2px}
+.ks .mark{padding:0 12px;border-radius:5px;background:var(--mark);color:var(--markInk)}
+.ks .txt{font-size:20px;line-height:1.75}
+.ks .center{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:6px 0}
+.ks .ribbon{display:inline-block;background:var(--rib);color:var(--ribInk);font-size:23px;padding:2px 28px;line-height:1.6;border-radius:3px}
+.ks .tw{width:100%;overflow:hidden;padding:0 4px;white-space:nowrap}
+.ks .fit{display:inline-block;white-space:nowrap}
+.ks .t1{color:var(--t1);font-size:66px;line-height:1.3}
+.ks .t2{color:var(--t2);font-size:104px;line-height:1.22}
+.ks .au{font-size:29px;margin-top:4px;line-height:1.5}
+.ks .spk{position:absolute;font-size:26px;color:var(--t1)}
+.ks .dv{display:flex;align-items:center;gap:12px;margin:22px 0 16px}
+.ks .dv .ln{flex:1;border-top:2px dashed var(--dvl,#9a95c7)}
+.ks .grid{display:grid;gap:16px}
+.ks .ch{border:2px solid var(--c);border-radius:10px 14px 9px 12px;background:var(--card);padding:12px 14px 10px;display:flex;flex-direction:column}
+.ks .chh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ks .num{width:37px;height:37px;border-radius:50%;border:2px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;background:var(--cs)}
+.ks .cht{font-size:23px;line-height:1.3;color:var(--c)}
+.ks .ch ul{list-style:none;flex:1}
+.ks .ch li{font-size:18.5px;line-height:1.6;padding-right:14px;position:relative;margin-bottom:3px}
+.ks .ch li:before{content:"•";position:absolute;right:0;top:0;color:var(--c);opacity:.7}
+.ks .tk{display:flex;align-items:center;gap:6px;margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
+.ks .tk .t{font-size:18.5px;line-height:1.55;flex:1;color:var(--c)}
+.ks .ic{font-size:34px;flex:none;line-height:1.2}
+.ks .ihd{font-size:28px;color:var(--ihd,#1f3f7a)}
+.ks .chev{font-size:22px;color:var(--ihd,#1f3f7a);font-family:Arial,sans-serif}
+.ks .bot{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:16px}
+.ks .ideas{display:grid;gap:10px}
+.ks .idea{border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:7px 8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:104px}
+.ks .idea .r{display:flex;align-items:flex-start;gap:5px;width:100%}
+.ks .idea .n{width:25px;height:25px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;flex:none;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;background:var(--c)}
+.ks .idea .it{font-size:16.5px;line-height:1.45;font-weight:700;flex:1;text-align:right}
+.ks .idea .ie{font-size:27px;margin-top:auto;line-height:1.3}
+.ks .note{border:2px solid var(--note);border-radius:10px;background:var(--noteBg);padding:12px 14px;display:flex;flex-direction:column}
+.ks .note .txt{font-size:18.5px;line-height:1.7;flex:1}
+.ks .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:26px}
+.ks .slogan{text-align:center;margin-top:16px;font-size:40px;line-height:1.5}
+.ks .slogan .h{font-size:28px;vertical-align:middle;margin:0 18px}
+.ks .sig{position:absolute;left:24px;bottom:14px;font-size:16px;color:var(--muted,#8a8278);font-family:var(--bf),serif}
+.ks .ii{font-size:44px;line-height:1}
+
+/* ===== متغيّرات بنيوية للتصاميم ===== */
+/* داكن */
+.ks.dark .box,.ks.dark .ch,.ks.dark .idea{box-shadow:none}
+.ks.dark .idea .n{color:#111}
+/* عصري: شريط ملوّن فوق كل محور */
+.ks.band .ch{border-width:0;border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.04),0 8px 22px rgba(20,30,60,.08);padding:0 0 10px;overflow:hidden}
+.ks.band .chh{background:var(--c);margin:0 0 8px;padding:10px 14px}
+.ks.band .cht{color:#fff}
+.ks.band .num{background:#fff;border-color:#fff}
+.ks.band .ch ul,.ks.band .tk{margin-left:14px;margin-right:14px}
+.ks.band .box{border-width:0;border-radius:14px;box-shadow:0 8px 22px rgba(20,30,60,.08)}
+.ks.band .idea{border-width:0;box-shadow:0 4px 14px rgba(20,30,60,.08);border-radius:12px}
+.ks.band .note{border-width:0;box-shadow:0 8px 22px rgba(20,30,60,.08)}
+/* باستيل: بطاقات مملوءة */
+.ks.filled .ch{border-width:0;background:var(--cf);border-radius:22px}
+.ks.filled .box{border-width:0;border-radius:22px}
+.ks.filled .idea{border-width:0;border-radius:16px;background:var(--cf)}
+.ks.filled .note{border-width:0;border-radius:22px}
+.ks.filled .num{background:#fff}
+/* مخطوط: إطار مزدوج وزخارف */
+.ks.ornate{border:10px double var(--line)}
+.ks.ornate .box,.ks.ornate .ch,.ks.ornate .note{border-style:double;border-width:4px;border-radius:4px}
+.ks.ornate .idea{border-radius:3px}
+.ks.ornate .ribbon{border-radius:0;padding:2px 34px}
+/* سبورة */
+.ks.chalk .box,.ks.chalk .ch,.ks.chalk .idea,.ks.chalk .note{border-style:dashed;background:rgba(255,255,255,.04)}
+.ks.chalk .ch li,.ks.chalk .txt,.ks.chalk .it{color:#f4f1e8}
+/* زمرّدي: رأس داكن مزخرف */
+.ks.band2 .top{background:var(--hb);border-radius:18px;padding:18px;margin:-4px -4px 0}
+.ks.band2 .box{border-width:0;border-radius:14px}
+.ks.band2 .au{color:#f3ead2}
+.ks.band2 .ch{border-width:0;border-top:6px solid var(--c);border-radius:12px;box-shadow:0 6px 18px rgba(10,50,30,.09)}
+.ks.band2 .idea{border-width:0;box-shadow:0 4px 14px rgba(10,50,30,.08)}
+/* ناعم */
+.ks.soft .box,.ks.soft .ch,.ks.soft .idea,.ks.soft .note{border-width:0;border-radius:18px;box-shadow:0 6px 20px rgba(19,41,75,.08)}
+.ks.soft .ch{border-right:6px solid var(--c)}
