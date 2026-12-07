@@ -233,7 +233,7 @@ async function task(title, fn) {
   try { return await fn(ctrl.signal, (msg, pct) => runUI(true, null, msg, pct)); }
   catch (e) {
     if (e.code !== 'abort') openSheet(`<h3>تعذّر إتمام العملية</h3><div class="banner err">${esc(e.message)}</div>
-      <div class="sheet-actions">${ST.via === 'key' ? '<button class="btn" data-act="viaApp">📱 استعمل تطبيق Gemini</button>' : ''}<button class="btn" data-act="closeSheet">إغلاق</button></div>`);
+      <div class="sheet-actions">${ST.via === 'key' ? '<button class="btn" data-act="viaApp">📋 استعمل النسخ واللصق</button>' : ''}<button class="btn" data-act="closeSheet">إغلاق</button></div>`);
   } finally { RUN = null; runUI(false); }
 }
 async function askGemini(parts, prompt, o, signal, say) {
@@ -285,23 +285,36 @@ async function genKey(m, all) {
   if (VIEW.id === m.id) renderMemo(m, true);
 }
 
-/* ================= طريقة «تطبيق Gemini» (باشتراكك) ================= */
-const GEMINI_URL = 'https://gemini.google.com/app';
-let APP = null; // { prompt, files, apply(txt) }
+/* ================= طريقة «النسخ واللصق» (جيميناي، ديب سيك، شات جي بي تي…) ================= */
+let APP = null; // { prompt, files, apply(txt), kind }
+function appKind(o) { if (o.kind) return o.kind; const m = M(VIEW.id); return m ? m.kind : 'text'; }
 function appSheet(o) {
   APP = o;
-  const fb = o.files && o.files.length ? `<button class="btn" data-act="appShare">📤 أرسل ${o.files.length > 1 ? 'الملفات' : 'الملف'} إلى Gemini <small>(${fmtSize(o.files.reduce((s, f) => s + f.size, 0))})</small></button>` : '';
-  openSheet(`<h3>📱 ${esc(o.title)}</h3>${o.sub ? `<div class="hint" style="margin-top:-6px">${o.sub}</div>` : ''}
-    <div class="step"><b>١</b><div>${fb ? 'أرسل ' + (o.files.length > 1 ? 'الملفات' : 'الملف') + ' إلى Gemini، ثم ' : ''}انسخ التعليمات وافتح Gemini.${fb}<a class="btn primary" href="${GEMINI_URL}" target="_blank" rel="noopener" data-act="appCopy">📋 انسخ التعليمات وافتح Gemini</a></div></div>
-    <div class="step"><b>٢</b><div>في Gemini: ${o.attach || 'الصق التعليمات'}، ثم الصق التعليمات وأرسل. انتظر حتى يكتمل الرد، ثم اضغط زر <b>النسخ</b>${o.code === false ? ' تحت الرد' : ' الذي في أعلى صندوق الكود'}.</div></div>
+  const a = AI(), n = a.n, kind = appKind(o), m = M(VIEW.id);
+  const cant = !aiCan(kind);
+  const fb = o.files && o.files.length ? `<button class="btn" data-act="appShare">📤 أرسل ${o.files.length > 1 ? 'الملفات' : 'الملف'} إلى ${n} <small>(${fmtSize(o.files.reduce((s, f) => s + f.size, 0))})</small></button>` : '';
+  openSheet(`<h3>📋 ${esc(o.title)}</h3>${o.sub ? `<div class="hint" style="margin-top:-6px">${o.sub}</div>` : ''}
+    <div class="aipick"><span>يُنسخ إلى:</span><button class="btn sm" data-act="aiMenu">🤖 ${n} ▾</button></div>
+    ${cant ? `<div class="banner err">⚠️ ${n} ${AI_NEED[kind] || 'لا يناسب هذا المصدر'}، وقد يخترع كلامًا ليس في الدرس. <button class="btn sm" data-act="pickAI" data-v="gemini">استعمل جيميناي لهذا الجزء</button></div>` : ''}
+    ${!cant && kind === 'pdf' && !aiCan('scan') ? `<div class="hint" style="margin:0 0 8px">إن كان الكتاب مصوَّرًا (صور صفحات لا نص) فقد لا يقرؤه ${n}؛ جيميناي وشات جي بي تي يقرآن المصوّر.</div>` : ''}
+    <div class="step"><b>١</b><div>${fb ? 'أرسل ' + (o.files.length > 1 ? 'الملفات' : 'الملف') + ` إلى ${n}، ثم ` : ''}انسخ التعليمات وافتح ${n}.${fb}<a class="btn primary" href="${a.u}" target="_blank" rel="noopener" data-act="appCopy">📋 انسخ التعليمات وافتح ${n}</a></div></div>
+    <div class="step"><b>٢</b><div>في ${n}: ${o.attach || 'الصق التعليمات'}، ثم الصق التعليمات وأرسل. انتظر حتى يكتمل الرد، ثم اضغط زر <b>النسخ</b>${o.code === false ? ' تحت الرد' : ' الذي في أعلى صندوق الكود'}.</div></div>
     <div class="step"><b>٣</b><div>ارجع إلى هنا واضغط:<button class="btn primary" data-act="appPasteGo">📥 الصق النتيجة</button></div></div>
-    <label class="fld"><textarea id="apIn" rows="3" dir="auto" placeholder="أو الصق رد Gemini هنا بيدك ثم اضغط «إضافة»"></textarea></label>
-    <div class="row"><button class="btn" data-act="appApply">إضافة</button><button class="btn" data-act="closeSheet">إغلاق</button></div>
-    <p class="hint">إن لم يفتح الزر Gemini فافتحه بنفسك والصق فيه؛ فالتعليمات منسوخة. وإن انقطع رد Gemini فاكتب له «أكمل» وانسخ الردّين معًا.</p>`);
+    <label class="fld"><textarea id="apIn" rows="3" dir="auto" placeholder="أو الصق رد ${n} هنا بيدك ثم اضغط «إضافة»"></textarea></label>
+    <div class="row"><button class="btn" data-act="appApply">إضافة</button><button class="btn" data-act="appMore">✂️ انسخ «أكمل»</button><button class="btn" data-act="closeSheet">إغلاق</button></div>
+    <p class="hint">إن لم يفتح الزر ${n} فافتحه بنفسك والصق فيه؛ فالتعليمات منسوخة. وإن انقطع الرد فاضغط «انسخ أكمل» وأرسله في المحادثة نفسها، ثم انسخ الردّين معًا والصقهما هنا.</p>`);
+}
+let AIFROM = 'view';
+function aiMenu() {
+  AIFROM = APP && sheetOpen() ? 'app' : 'view';
+  const kind = AIFROM === 'app' ? appKind(APP) : ((M(VIEW.id) || {}).kind || 'text');
+  openSheet(`<h3>🤖 أين تنسخ التعليمات؟</h3><p class="hint" style="margin-top:-6px">كلها لها نسخ مجانية. يُحفظ اختيارك.</p>
+    <div class="ailist">${AIS.map(a => { const ok = aiCan(kind, a); return `<button class="aiopt${a.k === ST.ai ? ' on' : ''}${ok ? '' : ' no'}" data-act="pickAI" data-v="${a.k}"><b>${a.k === ST.ai ? '✓ ' : ''}${a.n}</b><small>${esc(a.d)}${ok ? '' : ' — <span>لا يناسب هذا المصدر</span>'}</small></button>`; }).join('')}</div>
+    <div class="sheet-actions"><button class="btn" data-act="${AIFROM === 'app' ? 'aiBack' : 'closeSheet'}">${AIFROM === 'app' ? 'رجوع' : 'إغلاق'}</button></div>`);
 }
 async function appApplyText(txt) {
   const o = APP; if (!o) { closeSheet(); return; }
-  txt = String(txt || '').trim(); if (!txt) { toast('لم أجد نصًا. انسخ رد Gemini أولًا', 3500); return; }
+  txt = String(txt || '').trim(); if (!txt) { toast(`لم أجد نصًا. انسخ رد ${AI().n} أولًا`, 3500); return; }
   closeSheet(); runUI(true, 'يعالج النتيجة…', '', 60);
   try { await o.apply(txt); APP = null; }
   catch (e) { toast(e.message || 'تعذّرت المعالجة', 4500); }
@@ -313,7 +326,7 @@ async function genApp(m) {
   const src = await sourceParts(m, bt, true);
   const tot = totalUnits(m);
   appSheet({
-    title: 'الجزء التالي عبر Gemini',
+    title: 'الجزء التالي',
     sub: `${m.kind === 'web' ? 'الصفحة كاملة' : `${KINDS[m.kind].units} ${AR(bt.a)}–${AR(bt.z)}${tot ? ' من ' + AR(tot) : ''}`} · نحو ${AR(bt.outN)} صفحات`,
     prompt: memoPrompt(m, bt, src.desc, true), files: src.files, attach: src.attach,
     apply: async txt => { const o = looseJSON(txt); if (!o) throw new AiError('الرد غير مكتمل أو غير مفهوم. انسخ صندوق الكود كاملًا.'); const n = await addBatch(m, bt, o, 'app'); toast(`أُضيفت ${AR(n)} صفحات ✓`, 3000); if (!nextBatch(m, 'app')) celebrate(); }
@@ -328,7 +341,7 @@ function normQuiz(o) {
 async function makeQuiz(m, n) {
   const apply = async o => { const qs = normQuiz(o); if (!qs.length) throw new AiError('لم تصل أسئلة صالحة.'); m.quiz = { qs, at: Date.now(), best: m.quiz && m.quiz.best || 0 }; await save(m); toast(`جاهز: ${AR(qs.length)} سؤالًا ✓`); openQuiz(m); };
   if (ST.via === 'key') return task('يصنع Gemini الاختبار…', async (signal, say) => { say('يقرأ المذكّرة ويصوغ الأسئلة…', 40); await apply(await askGemini([], quizPrompt(m, n, false), { key: 'questions', temp: 0.5 }, signal, say)); });
-  appSheet({ title: 'اختبار المذكّرة عبر Gemini', sub: `${AR(n)} سؤالًا من ${AR(m.raw.length)} صفحة`, prompt: quizPrompt(m, n, true), apply: async t => { const o = looseJSON(t, 'questions'); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
+  appSheet({ kind: 'text', title: 'اختبار المذكّرة', sub: `${AR(n)} سؤالًا من ${AR(m.raw.length)} صفحة`, prompt: quizPrompt(m, n, true), apply: async t => { const o = looseJSON(t, 'questions'); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
 }
 async function makeSummary(m) {
   const apply = async o => {
@@ -338,7 +351,7 @@ async function makeSummary(m) {
     m.raw.push(...pages); await relayout(m); await save(m); toast('أُضيفت الخلاصة والخريطة الذهنية ✓'); renderMemo(m); setTimeout(() => { const el = $$('.pv'); if (el.length) el[el.length - 1].scrollIntoView({ behavior: 'smooth' }); }, 300);
   };
   if (ST.via === 'key') return task('يكتب Gemini الخلاصة الجامعة…', async (signal, say) => { say('يقرأ المذكّرة كلها…', 40); await apply(await askGemini([], summaryPrompt(m, false), {}, signal, say)); });
-  appSheet({ title: 'الخلاصة الجامعة عبر Gemini', prompt: summaryPrompt(m, true), apply: async t => { const o = looseJSON(t); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
+  appSheet({ kind: 'text', title: 'الخلاصة الجامعة', prompt: summaryPrompt(m, true), apply: async t => { const o = looseJSON(t); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
 }
 async function rewritePage(m, di, ins) {
   const rawId = m.pages[di].rawId, ri = m.raw.findIndex(p => p.id === rawId); if (ri < 0) return;
@@ -351,7 +364,7 @@ async function rewritePage(m, di, ins) {
     await relayout(m); await save(m); toast('أُعيدت كتابة الصفحة ✓'); renderMemo(m, true);
   };
   if (ST.via === 'key') return task('يعيد Gemini كتابة الصفحة…', async (signal, say) => { say('«' + ins + '»', 40); await apply(await askGemini([], rewritePrompt(m, pg, ins, false), { fast: true }, signal, say)); });
-  appSheet({ title: 'إعادة كتابة الصفحة', sub: esc(ins), prompt: rewritePrompt(m, pg, ins, true), apply: async t => { const o = looseJSON(t); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
+  appSheet({ kind: 'text', title: 'إعادة كتابة الصفحة', sub: esc(ins), prompt: rewritePrompt(m, pg, ins, true), apply: async t => { const o = looseJSON(t); if (!o) throw new AiError('الرد غير مفهوم.'); await apply(o); } });
 }
 const TSPAN = 15;
 function nextTBatch(m) {
@@ -377,6 +390,6 @@ async function transcribe(m, all) {
   }
   const bt = nextTBatch(m); if (!bt) { toast('اكتمل التفريغ ✓'); return; }
   const src = await sourceParts(m, bt, true);
-  appSheet({ title: 'تفريغ الدرس عبر Gemini', sub: `الدقائق ${AR(bt.a - 1)}–${AR(bt.z)}`, prompt: transcriptPrompt(m, bt.a, bt.z, src.desc), files: src.files, attach: src.attach, code: false,
+  appSheet({ title: 'تفريغ الدرس', sub: `الدقائق ${AR(bt.a - 1)}–${AR(bt.z)}`, prompt: transcriptPrompt(m, bt.a, bt.z, src.desc), files: src.files, attach: src.attach, code: false,
     apply: async t => { await add(bt, t); toast('أُضيف التفريغ ✓'); renderTranscript(m); } });
 }

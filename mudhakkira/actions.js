@@ -18,14 +18,18 @@ const ACT = {
   setVia: el => { ST.via = el.dataset.v; saveST(); el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); if (!sheetOpen()) render(); },
   genNext: () => { closeSheet(); const m = cur(); if (!m) return; if (ST.via === 'key') genKey(m, false); else genApp(m).catch(e => toast(e.message, 4000)); },
   genAll: () => { const m = cur(); if (m) genKey(m, true); },
-  viaApp: () => { ST.via = 'app'; saveST(); closeSheet(); render(); toast('اخترتُ «تطبيق Gemini» — أعد الضغط على الزر'); },
+  viaApp: () => { ST.via = 'app'; saveST(); closeSheet(); render(); toast('اخترتُ «النسخ واللصق» — أعد الضغط على الزر'); },
+  aiMenu: () => aiMenu(),
+  aiBack: () => { if (APP) appSheet(APP); else closeSheet(); },
+  pickAI: el => { ST.ai = el.dataset.v; saveST(); toast('🤖 ' + AI().n); if (AIFROM === 'app' && APP && sheetOpen()) appSheet(APP); else { closeSheet(); if (VIEW.name === 'memo' || VIEW.name === 'transcript') render(); } },
+  appMore: () => copyText('أكمل من حيث توقفت تمامًا، بالصيغة نفسها، دون تكرار ما كتبته، ودون أي مقدمة.', 'نُسخ «أكمل» ✓ أرسله في المحادثة نفسها'),
   stopRun: () => { if (RUN) RUN.ctrl.abort(); },
-  appCopy: () => APP && copyText(APP.prompt, 'نُسخت التعليمات ✓ الصقها في Gemini'),
+  appCopy: () => APP && copyText(APP.prompt + aiGuard(appKind(APP)), `نُسخت التعليمات ✓ الصقها في ${AI().n}`),
   appShare: async () => {
     const fs = (APP && APP.files) || []; if (!fs.length) return;
     if (navigator.canShare && navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs }); } catch (e) {} return; }
     fs.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 3000); });
-    toast('نُزّل الملف — أرفقه في Gemini', 3500);
+    toast(`نُزّل الملف — أرفقه في ${AI().n}`, 3500);
   },
   appPasteGo: async () => {
     let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) {}
@@ -49,7 +53,7 @@ const ACT = {
         <button data-act="pgPresent" data-i="${i}"><span>🎓</span>اعرض من هنا</button>
         <button data-act="pgListen" data-i="${i}"><span>🔊</span>استمع من هنا</button>
       </div>
-      <div class="lab hint" style="margin:4px 0 6px">✨ أعد كتابة الصفحة بـ Gemini:</div>
+      <div class="lab hint" style="margin:4px 0 6px">✨ أعد كتابة الصفحة بالذكاء الاصطناعي:</div>
       <div class="chips">${['بسّطها لعامّة الناس', 'اجعلها أوسع وأكثر تفصيلًا', 'اختصرها في نقاط', 'أضف جدولًا يلخّصها', 'حوّلها إلى شجرة تقسيم', 'أضف أمثلة توضيحية'].map(t => `<button data-act="pgRw" data-i="${i}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <div class="row" style="margin:8px 0 6px"><input id="rwIn" class="inp" placeholder="أو اكتب طلبك…"><button class="btn sm" data-act="pgRwC" data-i="${i}">أرسل</button></div>
       <button class="menu-item" data-act="pgTitle" data-i="${i}">✏️ تعديل العنوان</button>

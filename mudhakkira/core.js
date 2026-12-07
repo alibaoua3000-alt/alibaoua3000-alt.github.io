@@ -50,12 +50,29 @@ const DB = {
   delPrefix(p) { return this.tx('blobs', 'readwrite', s => s.delete(IDBKeyRange.bound(p, p + '￿'))); }
 };
 const SKEY = 'mudhakkira_settings_v1';
-let ST = { key: '', model: 'auto', via: 'app', author: 'علي بشير باوه', look: { d: 'classic', c: 'multi' }, voice: '' };
+let ST = { key: '', model: 'auto', via: 'app', ai: 'gemini', author: 'علي بشير باوه', look: { d: 'classic', c: 'multi' }, voice: '' };
 try { Object.assign(ST, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
 if (!ST.key) {
   try { const f = JSON.parse(localStorage.getItem('mustakhrij_settings_v1') || 'null'); if (f && f.key) ST.key = f.key; } catch (e) {}
   try { const m = JSON.parse(localStorage.getItem('maktabati_sawtiya_v1') || 'null'); if (!ST.key && m && m.settings && m.settings.aiKey) ST.key = m.settings.aiKey; } catch (e) {}
 }
+/* ===== الذكاء الاصطناعي للنسخ واللصق ===== */
+const AIS = [
+  { k: 'gemini', n: 'جيميناي', u: 'https://gemini.google.com/app', can: 'pdf scan images text yt audio web', d: 'يقرأ كل المصادر: الكتب المصوّرة، ويشاهد يوتيوب، ويسمع الصوت، ويفتح الروابط' },
+  { k: 'deepseek', n: 'ديب سيك', u: 'https://chat.deepseek.com/', can: 'pdf images text', d: 'ممتاز للنصوص وكتب PDF النصية — لا يشاهد يوتيوب ولا يسمع الصوت' },
+  { k: 'chatgpt', n: 'شات جي بي تي', u: 'https://chatgpt.com/', can: 'pdf scan images text web', d: 'نصوص وكتب وصور وروابط — لا يشاهد يوتيوب ولا يسمع الصوت' },
+  { k: 'claude', n: 'كلود', u: 'https://claude.ai/new', can: 'pdf scan images text', d: 'نصوص وكتب وصور — لا يشاهد يوتيوب ولا يسمع الصوت' },
+  { k: 'qwen', n: 'كوين', u: 'https://chat.qwen.ai/', can: 'pdf scan images text', d: 'نصوص وكتب وصور — لا يشاهد يوتيوب' },
+  { k: 'grok', n: 'غروك', u: 'https://grok.com/', can: 'pdf images text web', d: 'نصوص وكتب وروابط — لا يشاهد يوتيوب' },
+  { k: 'kimi', n: 'كيمي', u: 'https://www.kimi.com/', can: 'pdf images text web', d: 'نصوص طويلة وكتب — لا يشاهد يوتيوب' },
+  { k: 'copilot', n: 'كوبايلوت', u: 'https://copilot.microsoft.com/', can: 'images text web', d: 'نصوص وروابط' },
+  { k: 'mistral', n: 'ميسترال', u: 'https://chat.mistral.ai/chat', can: 'pdf images text web', d: 'نصوص وكتب وروابط' }
+];
+const AI = () => AIS.find(a => a.k === ST.ai) || AIS[0];
+const aiCan = (kind, a) => (a || AI()).can.split(' ').includes(kind);
+const AI_NEED = { yt: 'لا يشاهد فيديوهات يوتيوب', audio: 'لا يسمع الملفات الصوتية', web: 'لا يفتح الروابط', pdf: 'لا يقرأ ملفات PDF', images: 'لا يقرأ الصور', text: '' };
+// سطر أمان يُلحق بالتعليمات حين يكون المصدر فوق قدرة الموقع المختار
+const aiGuard = kind => aiCan(kind) || ST.ai === 'gemini' ? '' : '\n\nتنبيه مهم: إن لم تستطع الوصول إلى المصدر نفسه (الملف أو الرابط أو المقطع) وقراءته فعلًا، فاكتب ذلك صراحة في سطر واحد، ولا تكتب شيئًا من عندك.';
 const saveST = () => { try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) {} };
 let MEMOS = [];
 const M = id => MEMOS.find(m => m.id === id);

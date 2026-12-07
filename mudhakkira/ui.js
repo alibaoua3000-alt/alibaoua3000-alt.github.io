@@ -52,7 +52,8 @@ function renderMemo(m, keepScroll) {
   const timed = m.kind === 'yt' || m.kind === 'audio';
   $('#app').innerHTML = `<div class="top"><button class="icon-btn" data-act="home" aria-label="رجوع">→</button><div class="grow"><h1>${esc(m.title)}</h1><div class="sub">${K.icon} ${K.label} · ${DENS[m.density].label} · ${esc(dn)} · ${esc(cn)}</div></div><button class="icon-btn" data-act="memoMenu" aria-label="خيارات">⋯</button></div>
   <div class="card"><div class="stat"><span>الصفحات: <b>${AR(m.pages.length)}</b>${estPages(m) ? ` من نحو ${AR(estPages(m))}` : ''}</span>${m.kind !== 'web' ? `<span>المنجز: <b>${t ? AR(p) + '٪' : '—'}</b>${t ? ` (${K.unit} ${AR(m.cursor || 0)} من ${AR(t)})` : ''}</span>` : ''}</div><div class="bar"><i style="width:${m.kind === 'web' ? (nb ? 0 : 100) : p}%"></i></div>
-  <div class="set-row" style="margin-bottom:0"><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📱 تطبيق Gemini (اشتراكك)</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بالمفتاح</button></div></div></div>
+  <div class="set-row" style="margin-bottom:0"><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📋 نسخ ولصق</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بمفتاح Gemini</button></div></div>
+  ${ST.via === 'app' ? `<div class="aipick"><span>يُنسخ إلى:</span><button class="btn sm" data-act="aiMenu">🤖 ${AI().n} ▾</button>${aiCan(m.kind) ? '' : `<span class="aiwarn">⚠️ ${AI().n} ${AI_NEED[m.kind]} — اختر جيميناي</span>`}</div>` : ''}</div>
   <div class="tools">
     <button class="btn primary" data-act="genNext" ${nb ? '' : 'disabled'}><span>▶</span>${m.pages.length ? 'الجزء التالي' : 'ابدأ التوليد'}</button>
     <button class="btn" data-act="genAll" ${nb && ST.via === 'key' && m.kind !== 'web' ? '' : 'disabled'}><span>⏩</span>توليد الكل</button>
@@ -67,8 +68,8 @@ function renderMemo(m, keepScroll) {
     ${timed ? `<button data-act="openTranscript"><span>📝</span>التفريغ</button>` : `<button data-act="share1" ${m.pages.length ? '' : 'disabled'}><span>🖼️</span>صورة للنشر</button>`}
   </div>
   ${!nb && m.pages.length ? '<div class="banner ok">اكتملت المذكّرة ✓ صدّرها، أو أضف «الخلاصة والخريطة»، أو اختبر نفسك.</div>' : ''}
-  ${ST.via === 'key' && !ST.key ? '<div class="banner">الطريقة التلقائية تحتاج مفتاح Gemini — أضفه من ⚙️، أو اختر «تطبيق Gemini».</div>' : ''}
-  ${m.kind === 'web' ? '<div class="banner">هذه الصفحة سيقرؤها Gemini بنفسه من الرابط؛ إن لم يستطع فانسخ نص المقال وأنشئ مذكّرة من «الصق نصًّا».</div>' : ''}
+  ${ST.via === 'key' && !ST.key ? '<div class="banner">الطريقة التلقائية تحتاج مفتاح Gemini — أضفه من ⚙️، أو اختر «نسخ ولصق».</div>' : ''}
+  ${m.kind === 'web' ? '<div class="banner">هذه الصفحة سيقرؤها الذكاء الاصطناعي بنفسه من الرابط؛ إن لم يستطع فانسخ نص المقال وأنشئ مذكّرة من «الصق نصًّا».</div>' : ''}
   <div class="row" style="justify-content:center;margin:6px 0 12px"><button class="btn sm" data-act="zoom" data-v="-1">－</button><span class="hint" style="margin:0">حجم العرض</span><button class="btn sm" data-act="zoom" data-v="1">＋</button></div>
   <div id="pages">${pvHTML(coverHTML(m), -1, W)}${m.pages.map((pg, i) => pvHTML(pageHTML(m, pg, i, i + 2), i, W)).join('')}</div>
   ${m.pages.length ? '' : `<div class="card hint" style="text-align:center">اضغط «ابدأ التوليد» لتُكتب أول دفعة من الصفحات.${estPages(m) ? `<br>المتوقّع نحو ${AR(estPages(m))} صفحة للمصدر كاملًا.` : ''}</div>`}`;
@@ -97,7 +98,7 @@ function memoForm(k, m) {
     <label class="fld"><span>سطر تحت العنوان في الغلاف (اختياري)</span><input id="fSub" value="${esc(m.subtitle || '')}"></label>
     <div class="set-row"><div class="lab">حجم المذكّرة</div><div class="seg" id="fDens">${Object.entries(DENS).map(([key, v]) => `<button class="${d === key ? 'on' : ''}" data-act="pickOne" data-v="${key}">${v.label}</button>`).join('')}</div>
     <p class="hint">${m.id ? `المختصرة صفحة لكل ${AR(DENS.short[cls])} ${cls === 'timed' ? 'دقائق' : 'صفحات'}، والموسّعة صفحة لكل ${AR(DENS.long[cls])}.` : 'مختصرة: رؤوس المسائل · متوسطة: متوازنة · موسّعة: تفصيل كامل يصلح للتدريس.'}</p></div>
-    <label class="fld"><span>ملاحظات لـ Gemini (اختياري)</span><textarea id="fNote" rows="2" placeholder="مثل: ركّز على الأدلة والترجيح، واذكر قول المالكية">${esc(m.note || '')}</textarea></label>
+    <label class="fld"><span>ملاحظات للذكاء الاصطناعي (اختياري)</span><textarea id="fNote" rows="2" placeholder="مثل: ركّز على الأدلة والترجيح، واذكر قول المالكية">${esc(m.note || '')}</textarea></label>
     <div class="sheet-actions"><button class="btn primary" data-act="saveMemo" data-k="${k}" data-id="${m.id || ''}">${m.id ? 'حفظ' : 'إنشاء المذكّرة'}</button><button class="btn" data-act="closeSheet">إلغاء</button></div>`);
 }
 const formVals = () => ({ title: $('#fTitle').value.trim(), author: $('#fAuthor').value.trim(), short: $('#fShort').value.trim(), subtitle: $('#fSub').value.trim(), note: $('#fNote').value.trim(), density: ($('#fDens .on') || { dataset: { v: 'mid' } }).dataset.v });
@@ -398,7 +399,7 @@ let QZ = null;
 function quizSheet(m) {
   openSheet(`<h3>🧠 اختبر نفسك</h3>
     ${m.quiz ? `<div class="card" style="margin:0 0 10px"><b>${AR(m.quiz.qs.length)} سؤالًا جاهزة</b>${m.quiz.best ? `<div class="hint">أفضل نتيجة: ${AR(m.quiz.best)}٪</div>` : ''}<div class="row" style="margin-top:8px"><button class="btn primary" data-act="quizGo" data-v="quiz">ابدأ الاختبار</button><button class="btn" data-act="quizGo" data-v="cards">🃏 بطاقات الحفظ</button></div></div>` : ''}
-    <p class="hint">يصنع Gemini أسئلة اختيار من متعدّد من صفحات المذكّرة نفسها، مع شرح كل جواب وموضعه.</p>
+    <p class="hint">يصنع الذكاء الاصطناعي أسئلة اختيار من متعدّد من صفحات المذكّرة نفسها، مع شرح كل جواب وموضعه.</p>
     <div class="seg" id="qN">${[10, 20, 30, 50].map(n => `<button class="${n === 20 ? 'on' : ''}" data-act="pickOne" data-v="${n}">${AR(n)} سؤالًا</button>`).join('')}</div>
     <div class="sheet-actions"><button class="btn ${m.quiz ? '' : 'primary'}" data-act="quizMake">${m.quiz ? '↻ أسئلة جديدة' : '✨ اصنع الاختبار'}</button><button class="btn" data-act="closeSheet">إغلاق</button></div>`);
 }
@@ -440,7 +441,8 @@ function renderTranscript(m) {
   const tr = m.transcript || [], tot = totalUnits(m), nb = nextTBatch(m);
   $('#app').innerHTML = `<div class="top"><button class="icon-btn" data-act="open" data-id="${m.id}" aria-label="رجوع">→</button><div class="grow"><h1>📝 تفريغ الدرس</h1><div class="sub">${esc(m.title)}</div></div></div>
   <div class="card"><div class="stat"><span>المفرَّغ: <b>${AR(m.tcur || 0)}</b> من ${AR(tot)} دقيقة</span></div><div class="bar"><i style="width:${tot ? (m.tcur || 0) / tot * 100 : 0}%"></i></div>
-  <div class="set-row" style="margin-bottom:0"><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📱 تطبيق Gemini</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بالمفتاح</button></div></div></div>
+  <div class="set-row" style="margin-bottom:0"><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📋 نسخ ولصق</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بمفتاح Gemini</button></div></div>
+  ${ST.via === 'app' ? `<div class="aipick"><span>يُنسخ إلى:</span><button class="btn sm" data-act="aiMenu">🤖 ${AI().n} ▾</button>${aiCan(m.kind) ? '' : `<span class="aiwarn">⚠️ ${AI().n} ${AI_NEED[m.kind]} — اختر جيميناي</span>`}</div>` : ''}</div>
   <div class="tools"><button class="btn primary" data-act="trNext" ${nb ? '' : 'disabled'}><span>▶</span>${tr.length ? 'المقطع التالي' : 'ابدأ التفريغ'}</button><button class="btn" data-act="trAll" ${nb && ST.via === 'key' ? '' : 'disabled'}><span>⏩</span>تفريغ الكل</button><button class="btn gold" data-act="trExport" ${tr.length ? '' : 'disabled'}><span>⬇</span>وورد</button></div>
   ${tr.length ? `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="trCopy">📋 نسخ الكل</button><button class="btn sm" data-act="trMemo">📄 مذكّرة من التفريغ</button>${tr.length ? '<button class="btn sm" data-act="trUndo">↩️ احذف آخر مقطع</button>' : ''}</div>` : '<p class="hint">يُفرَّغ الدرس كل ١٥ دقيقة على حدة، بالتوقيتات، ثم تنسخه أو تصدّره وورد، أو تصنع منه مذكّرة.</p>'}
   ${tr.map(s => `<div class="card trs"><div class="trh">الدقائق ${AR(s.a - 1)}–${AR(s.z)}</div><div class="trt" dir="rtl">${esc(s.text).replace(/\[(\d+:\d+(?::\d+)?)\]/g, '<span class="ts">$1</span>').replace(/\n/g, '<br>')}</div></div>`).join('')}`;
@@ -462,7 +464,8 @@ function settingsSheet() {
   const voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang)) : [];
   openSheet(`<h3>⚙️ الإعدادات</h3>
     <label class="fld"><span>الاسم في «إعداد:»</span><input id="sAuthor" value="${esc(ST.author)}"></label>
-    <div class="set-row"><div class="lab">الطريقة الافتراضية</div><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📱 تطبيق Gemini (اشتراكك)</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بالمفتاح</button></div></div>
+    <div class="set-row"><div class="lab">الطريقة الافتراضية</div><div class="seg"><button class="${ST.via === 'app' ? 'on' : ''}" data-act="setVia" data-v="app">📋 نسخ ولصق</button><button class="${ST.via === 'key' ? 'on' : ''}" data-act="setVia" data-v="key">⚡ تلقائي بمفتاح Gemini</button></div></div>
+    <div class="aipick"><span>النسخ واللصق إلى:</span><button class="btn sm" data-act="aiMenu">🤖 ${AI().n} ▾</button></div>
     <label class="fld"><span>مفتاح Gemini API (للطريقة التلقائية)</span><input id="sKey" dir="ltr" value="${esc(ST.key)}" placeholder="AIza…"></label>
     <p class="hint" style="margin-top:-4px">من aistudio.google.com/apikey — إن كان عندك مفتاح في «مستخرج الفوائد» أو «مكتبتي الصوتية» أُخذ تلقائيًا.</p>
     <label class="fld"><span>النموذج</span><select id="sModel"><option value="auto">تلقائي: الأقوى المتاح، ثم الأسرع</option>${ST.model !== 'auto' ? `<option value="${esc(ST.model)}" selected>${esc(ST.model)}</option>` : ''}</select></label>
