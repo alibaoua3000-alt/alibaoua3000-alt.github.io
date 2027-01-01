@@ -2,7 +2,7 @@
 /* ================= الأحداث ================= */
 const cur = () => M(VIEW.id);
 const ACT = {
-  home: () => go('home'),
+  home: async () => { if (VIEW.name === 'word') await wdSaveNow(); go('home'); },
   open: async el => { const m = M(el.dataset.id); if (!m) return; if (!m.v2) await task('يحدّث المذكّرة إلى الإصدار الجديد…', async () => { await migrate(m); }); go('memo', m.id); },
   openAt: async el => { await ACT.open(el); setTimeout(() => { const p = $(`.pv[data-pi="${el.dataset.i}"]`); if (p) p.scrollIntoView({ block: 'start' }); }, 200); },
   settings: settingsSheet,
@@ -82,6 +82,7 @@ const ACT = {
     openSheet(`<h3>${esc(m.title)}</h3>
       ${m.raw.some(p => !p.voc) ? `<button class="menu-item" data-act="tashMemo">✨ شكّل المذكّرة واجعلها بلساني — بالشكل نفسه (${AR(m.raw.filter(p => !p.voc).length)} صفحة)</button>` : ''}
       <button class="menu-item" data-act="editMemo">✏️ تعديل البيانات والحجم</button>
+      <button class="menu-item" data-act="setFolder">📁 تصنيف المذكّرة${m.folder ? ' (' + esc(m.folder) + ')' : ''}</button>
       ${lb ? `<button class="menu-item" data-act="undoBatch">↩️ احذف آخر دفعة (${m.kind === 'web' ? 'الصفحة كلها' : KINDS[m.kind].unit + ' ' + AR(lb.a) + '–' + AR(lb.z)}) لإعادة توليدها</button>` : ''}
       ${m.raw.some(p => p.extra === 'summary') ? '<button class="menu-item" data-act="delSummary">🗺️ احذف صفحات الخلاصة</button>' : ''}
       <button class="menu-item" data-act="copyPrompt">📋 نسخ تعليمات الجزء التالي</button>

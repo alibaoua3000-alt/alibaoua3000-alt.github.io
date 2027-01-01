@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;700&family=Amiri:wght@400;700&family=Lalezar&family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="designs.css?v=3">
+<link rel="stylesheet" href="designs.css?v=4">
 <title>صانع المذكرات الملوّنة</title>
 <style>
 :root{
@@ -65,7 +65,7 @@ input,select,textarea{font-size:16px}
 .banner{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;background:#fff4e0;color:#7a4b00;border:1px solid #f1d7a5}
 .banner.err{background:#fdecea;color:#8a1c12;border-color:#f3c3bd}
 .banner.ok{background:#e7f6ec;color:#14532d;border-color:#b7e2c4}
-.hero{position:relative;overflow:hidden;color:#fff;border-radius:22px;margin-bottom:14px;box-shadow:var(--shadow);background:linear-gradient(135deg,#0f5e4a,#1d7a62 40%,#123c7a 75%,#b7892e)}
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:22px;margin-bottom:14px;box-shadow:var(--shadow);background:linear-gradient(135deg,#0b4a3a,#0f5e4a 35%,#1d7a62 75%,#b7892e)}
 .hero:before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.18),transparent 30%);animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hero-in{position:relative;padding:18px}
@@ -189,6 +189,30 @@ input,select,textarea{font-size:16px}
 #measure{position:fixed;left:-20000px;top:0;width:794px;height:1123px;overflow:hidden;visibility:hidden;pointer-events:none}
 #snap{position:fixed;left:0;top:0;width:794px;height:1123px;z-index:-5;pointer-events:none;overflow:hidden}
 #printRoot{display:none}
+.chips button.on{background:var(--accent);color:#fff;border-color:transparent}
+.wd-title{width:100%;border:0;background:transparent;font-weight:700;font-size:19px;padding:0;outline:none;border-bottom:1.5px dashed var(--line)}
+.wd-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.wd-actions button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;box-shadow:var(--shadow)}
+.wd-actions button.gold{background:#b7892e;color:#fff;border-color:transparent}
+.wd-actions span{font-size:20px;line-height:1.2}
+.wd-bar{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--bg)}
+.wd-bar button{flex:none;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.wd-ed{background:#fff;color:#1c1c1c;border-radius:10px;padding:22px 18px;min-height:60vh;outline:none;font-family:Amiri,serif;font-size:19px;line-height:1.95;box-shadow:var(--shadow);overflow-wrap:break-word;--c:#0f5e4a}
+.wd-ed h1{font-size:1.6em;color:var(--c);text-align:center;border-bottom:3px double #b7892e;margin:.9em 0 .5em}
+.wd-ed h2{font-size:1.32em;color:var(--c);margin:.8em 0 .3em}.wd-ed h3{font-size:1.14em;color:#7a1f1f;margin:.6em 0 .2em}
+.wd-ed p{margin:.3em 0;text-align:justify}
+.wd-ed p.ayah{text-align:center;color:#1b5e20;font-weight:700}
+.wd-ed p.hadith{background:#fff7e3;border-right:5px solid #c58b0c;padding:4px 12px}
+.wd-ed p.faida{background:#eaf4ef;border-right:5px solid var(--c);padding:4px 12px}
+.wd-ed p.tanbih{background:#fdecec;border-right:5px solid #c0392b;padding:4px 12px}
+.wd-ed p.faida:before{content:'فائدة: ';font-weight:700;color:var(--c)}.wd-ed p.tanbih:before{content:'تنبيه: ';font-weight:700;color:#b42318}
+.wd-ed p.poem,.wd-ed p.center{text-align:center}.wd-ed p.poem{font-weight:700}
+.wd-ed table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9em}.wd-ed td{border:1px solid #ccc;padding:4px 8px;vertical-align:top}.wd-ed tr:first-child td{background:var(--c);color:#fff;font-weight:700}
+.wd-ed img{max-width:100%}
+.wd-ed sup.fn{display:inline-block;background:#b7892e;color:#fff;border-radius:50%;width:18px;height:18px;line-height:20px;text-align:center;font-size:13px;cursor:pointer;margin:0 2px}
+#printRoot .wd-pr{box-shadow:none;padding:0;min-height:0}
+#printRoot .wd-pr sup.fn{background:none;color:inherit;width:auto;height:auto}
+#printRoot .cv1{text-align:center;padding-top:30%;page-break-after:always}
 @media print{
   @page{size:A4;margin:0}
   html,body{background:#fff!important;padding:0!important;margin:0!important}
@@ -212,10 +236,12 @@ input,select,textarea{font-size:16px}
 <div id="measure"></div>
 <div id="snap"></div>
 <div id="printRoot"></div>
-<script src="core.js?v=6"></script>
-<script src="render.js?v=6"></script>
-<script src="ai.js?v=6"></script>
-<script src="ui.js?v=6"></script>
-<script src="actions.js?v=6"></script>
+<script src="core.js?v=7"></script>
+<script src="render.js?v=7"></script>
+<script src="ai.js?v=7"></script>
+<script src="ui.js?v=7"></script>
+<script src="actions.js?v=7"></script>
+<script src="word.js?v=7"></script>
+<script src="extras.js?v=7"></script>
 </body>
 </html>

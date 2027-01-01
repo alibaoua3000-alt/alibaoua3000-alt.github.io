@@ -3,12 +3,17 @@
 const DESIGNS = [
   { id: 'classic', name: 'كلاسيكي', ic: '🎀' }, { id: 'andalus', name: 'أندلسي', ic: '🕌' }, { id: 'manus', name: 'مخطوط', ic: '📜' },
   { id: 'modern', name: 'عصري', ic: '▮' }, { id: 'info', name: 'إنفوجرافيك', ic: '🎨' }, { id: 'note', name: 'دفتر', ic: '📒' },
-  { id: 'night', name: 'ليلي', ic: '🌙' }, { id: 'print', name: 'للطباعة', ic: '🖨️' }
+  { id: 'night', name: 'ليلي', ic: '🌙' }, { id: 'print', name: 'للطباعة', ic: '🖨️' },
+  { id: 'zumurrud', name: 'زمرّدي', ic: '💚' }, { id: 'rawda', name: 'روضة', ic: '🌿' }, { id: 'royal', name: 'ملكي', ic: '👑' }, { id: 'mag', name: 'مجلّة', ic: '📰' },
+  { id: 'cards', name: 'بطاقات', ic: '🗂️' }, { id: 'geo', name: 'هندسي', ic: '🔷' }, { id: 'board', name: 'سبّورة', ic: '🧑‍🏫' }, { id: 'calm', name: 'هادئ', ic: '🤍' }
 ];
 const MIXES = [{ id: 'mixL', name: 'منوّع: كل درس بتصميم', ic: '🔀' }, { id: 'mixP', name: 'منوّع: كل صفحة بتصميم', ic: '🎲' }];
-const MIX_SET = ['classic', 'andalus', 'modern', 'info', 'manus', 'note'];
+const MIX_SET = ['classic', 'andalus', 'modern', 'info', 'manus', 'note', 'zumurrud', 'rawda', 'royal', 'mag', 'cards', 'geo', 'calm'];
 const PALS = {
   green: { name: 'أخضر', a: '#0f5e4a', a2: '#b7892e', s: '#eaf4ef' },
+  olive: { name: 'زيتوني', a: '#4d6b1f', a2: '#a8741a', s: '#f1f5e6' },
+  emerald: { name: 'زمرّدي', a: '#046c4e', a2: '#0e9f6e', s: '#e6f6ef' },
+  black: { name: 'أسود وذهبي', a: '#1c1c1c', a2: '#b8912f', s: '#f4f1e8' },
   red: { name: 'أحمر', a: '#8e1b1b', a2: '#c98a2b', s: '#fbeceb' },
   blue: { name: 'أزرق', a: '#123c7a', a2: '#2a8fbd', s: '#eaf1fb' },
   purple: { name: 'بنفسجي', a: '#4a1f74', a2: '#c2185b', s: '#f3ecf9' },
@@ -119,7 +124,7 @@ function fahrasItems(m) {
   return items;
 }
 function fahrasHTML(m, cols, k, nk) {
-  const L = lookOf(m), d = MIX_SET.concat(['night', 'print']).includes(L.d) ? L.d : 'classic';
+  const L = lookOf(m), d = DESIGNS.some(x => x.id === L.d) ? L.d : 'classic';
   const pal = L.c === 'multi' ? PALS.navy : (PALS[L.c] || PALS.green);
   const col = list => list.map(x => x.h ? `<div class="fh">${esc(x.h)}</div>` : `<div class="fr2"><span>${esc(x.t)}</span><i></i><b>${AR(x.n)}</b></div>`).join('');
   return frameHTML(m, { d, pal, tc: d === 'print' ? '#111' : pal.a, lesson: 'F', section: '', title: 'فهرس الموضوعات' + (nk > 1 ? ' (' + AR(k + 1) + ')' : ''), tf: 40,

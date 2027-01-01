@@ -192,3 +192,84 @@
 .mp .fr2 span{flex:none;max-width:86%}.mp .fr2 i{flex:1;border-bottom:1.5px dotted #bbb}
 .mp .fr2 b{color:var(--a2);flex:none}
 .mp.d-night .fh{background:var(--a2);color:#0f172a}
+
+/* ================= تصاميم إضافية ================= */
+/* زمرّدي: ترويسة خضراء وإطار ذهبي */
+.mp.d-zumurrud{--bt:202px;--bb:78px;--bl:52px;--br:52px}
+.mp.d-zumurrud .bg{display:block;position:absolute;inset:14px;border:2px solid var(--a2);border-radius:22px}
+.mp.d-zumurrud .band{display:block;position:absolute;top:24px;left:24px;right:24px;height:150px;border-radius:16px;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.16),transparent 40%),var(--a)}
+.mp.d-zumurrud .ttl{top:72px;color:#fff;left:56px;right:56px;font-family:Amiri,serif;font-weight:700}
+.mp.d-zumurrud .lsub{display:block;position:absolute;top:36px;left:60px;right:60px;text-align:center;color:#f3e3b0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden}
+.mp.d-zumurrud .tr:not(.th) .td{background:var(--s)}
+.mp.d-zumurrud .foot{bottom:32px}
+/* روضة: خلفية ناعمة بدوائر */
+.mp.d-rawda{--bt:178px;background:radial-gradient(circle at 100% 0,var(--s) 0 190px,transparent 192px),radial-gradient(circle at 0 100%,var(--s) 0 230px,transparent 232px),#fff}
+.mp.d-rawda .emb{display:flex;position:absolute;top:22px;right:26px;width:100px;height:100px;border-radius:50% 12px 50% 50%;background:var(--a);color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.mp.d-rawda .ttl{top:58px;left:48px;right:146px;text-align:right;font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;line-height:1.5}
+.mp.d-rawda .bar2{display:block;position:absolute;top:150px;left:44px;right:146px;border-top:3px dotted var(--a2)}
+.mp.d-rawda .tr:not(.th) .td{background:var(--s)}
+/* ملكي: إطار داكن */
+.mp.d-royal{--bt:192px;--bb:86px;--bl:70px;--br:70px;background:#fffdf6}
+.mp.d-royal .bg{display:block;position:absolute;inset:0;border:26px solid var(--a)}
+.mp.d-royal .bg:before{content:'';position:absolute;inset:6px;border:2px solid #c9a227}
+.mp.d-royal .orn{display:block}
+.mp.d-royal .orn i{position:absolute;font-style:normal;font-size:22px;color:#c9a227;line-height:1}
+.mp.d-royal .orn i:nth-child(1){top:3px;right:3px}.mp.d-royal .orn i:nth-child(2){top:3px;left:3px}.mp.d-royal .orn i:nth-child(3){bottom:3px;right:3px}.mp.d-royal .orn i:nth-child(4){bottom:3px;left:3px}
+.mp.d-royal .ttl{top:66px;left:80px;right:80px;font-family:Amiri,serif;font-weight:700}
+.mp.d-royal .lsub{display:block;position:absolute;top:142px;left:90px;right:90px;text-align:center;font-size:15px;font-weight:700;color:#9a7b1c;white-space:nowrap;overflow:hidden}
+.mp.d-royal .foot{bottom:44px;border-top:1.5px solid #c9a227}
+/* مجلّة */
+.mp.d-mag{--bt:196px}
+.mp.d-mag .band{display:block;position:absolute;top:0;right:0;width:100%;height:14px;background:linear-gradient(90deg,var(--a2) 0 30%,var(--a) 30%)}
+.mp.d-mag .side{display:flex;position:absolute;top:14px;left:44px;width:78px;height:96px;background:var(--a);color:#fff;flex-direction:column;align-items:center;justify-content:center;border-radius:0 0 8px 8px;font-size:12px}
+.mp.d-mag .side .l2{font-size:38px;font-weight:700;line-height:1.1}.mp.d-mag .side .l3,.mp.d-mag .side .l4{display:none}
+.mp.d-mag .ttl{top:80px;right:44px;left:140px;text-align:right;color:#111}
+.mp.d-mag .lsub{display:block;position:absolute;top:46px;right:44px;left:140px;color:var(--a);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden}
+.mp.d-mag .bar2{display:block;position:absolute;top:164px;left:44px;right:44px;border-top:3px solid #111;height:6px;border-bottom:1px solid #111}
+.mp.d-mag .tr:not(.th) .td{background:#fff;border-bottom:1px solid #ddd;border-radius:0}
+/* بطاقات */
+.mp.d-cards{--bt:166px;background:var(--s)}
+.mp.d-cards .band{display:block;position:absolute;top:24px;left:30px;right:30px;height:118px;background:#fff;border-radius:18px;border-bottom:6px solid var(--a);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.mp.d-cards .ttl{top:54px}
+.mp.d-cards .lsub{display:block;position:absolute;top:32px;left:60px;right:60px;text-align:center;font-size:13px;color:var(--a2);font-weight:700;white-space:nowrap;overflow:hidden}
+.mp.d-cards .inner>*{flex:none}
+.mp.d-cards .inner>.p,.mp.d-cards .inner>.bls,.mp.d-cards .inner>.tree,.mp.d-cards .inner>.tbl{background:#fff;border-radius:12px;padding:.45em .8em}
+.mp.d-cards .foot{border-top-color:rgba(0,0,0,.08)}
+/* هندسي */
+.mp.d-geo{--bt:180px;--br:76px;background:#fff}
+.mp.d-geo .bg{display:block;position:absolute;top:0;bottom:0;right:0;width:42px;background-color:var(--a);background-image:linear-gradient(45deg,transparent 42%,var(--a2) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--a2) 42% 58%,transparent 58%);background-size:21px 21px}
+.mp.d-geo .ttl{top:62px;left:44px;right:76px;font-family:"Reem Kufi",Lalezar,sans-serif;font-weight:700}
+.mp.d-geo .lsub{display:block;position:absolute;top:130px;left:44px;right:76px;text-align:center;font-size:14px;font-weight:700;color:var(--a2);white-space:nowrap;overflow:hidden}
+.mp.d-geo .foot{right:76px}
+.mp.d-geo .tr:not(.th) .td{background:var(--s)}
+/* سبّورة */
+.mp.d-board{--bt:170px;--bb:78px;--bl:58px;--br:58px;background:#17483a;color:#f3f6f1}
+.mp.d-board .bg{display:block;position:absolute;inset:0;border:18px solid #8a5a2b}
+.mp.d-board .ttl{top:54px;color:#fde68a;font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;line-height:1.5}
+.mp.d-board .bar2{display:block;position:absolute;top:144px;left:200px;right:200px;border-top:3px dashed #fff;opacity:.6}
+.mp.d-board .v{background:rgba(255,255,255,.1);color:#fde68a}.mp.d-board .v .s{color:#e8e2c0}
+.mp.d-board .dal,.mp.d-board .tip,.mp.d-board .warn,.mp.d-board .tr:not(.th) .td{background:rgba(255,255,255,.08)}
+.mp.d-board .dal .s{color:#c8e6b0}
+.mp.d-board .th .td{background:#fde68a;color:#17483a}
+.mp.d-board .hl{background:#a16207;color:#fff}
+.mp.d-board .r{color:#fca5a5}.mp.d-board .g{color:#86efac}.mp.d-board .b{color:#93c5fd}.mp.d-board .o{color:#fdba74}.mp.d-board .pu{color:#d8b4fe}.mp.d-board .t{color:#5eead4}
+.mp.d-board .tag{background:#fde68a;color:#17483a}
+.mp.d-board .mini .k,.mp.d-board .tree .root,.mp.d-board .tree .kid .k{color:#fde68a}
+.mp.d-board .foot{bottom:28px;color:#cfe0d6;border-top-color:rgba(255,255,255,.25)}.mp.d-board .foot b,.mp.d-board .foot .pn{color:#fde68a}
+/* هادئ */
+.mp.d-calm{--bt:176px;--bl:80px;--br:80px}
+.mp.d-calm .ttl{top:72px;font-family:Amiri,serif;font-weight:700;color:var(--a)}
+.mp.d-calm .lsub{display:block;position:absolute;top:44px;left:80px;right:80px;text-align:center;font-size:13px;color:#999;white-space:nowrap;overflow:hidden}
+.mp.d-calm .bar2{display:block;position:absolute;top:146px;left:50%;width:70px;margin-left:-35px;height:3px;background:var(--a2)}
+.mp.d-calm .tr:not(.th) .td{background:#fff;border-bottom:1px solid #eee;border-radius:0}
+
+.mp.cover.d-zumurrud,.mp.cover.d-royal{background:var(--a)}
+.mp.cover.d-zumurrud .ct,.mp.cover.d-royal .ct,.mp.cover.d-zumurrud .cs,.mp.cover.d-royal .cs,.mp.cover.d-zumurrud .cb .d,.mp.cover.d-royal .cb .d{color:#fff}
+.mp.cover.d-zumurrud .cb .k,.mp.cover.d-royal .cb .k{background:#e8c878;color:#1c1c1c}
+.mp.cover.d-royal .cfr{border-color:#e8c878}
+.mp.cover.d-rawda .ct,.mp.cover.d-rawda .cemb{font-family:"Aref Ruqaa",Amiri,serif;font-weight:700}
+.mp.cover.d-geo .ct{font-family:"Reem Kufi",Lalezar,sans-serif;font-weight:700}
+.mp.cover.d-calm{background:#fff}.mp.cover.d-calm .cfr{border:1px solid var(--a2)}
+.mp.cover.d-board{background:#17483a}
+.mp.cover.d-board .ct{color:#fde68a}.mp.cover.d-board .cs,.mp.cover.d-board .cb .d{color:#eef}
+.mp.cover.d-board .cfr{border:14px solid #8a5a2b;inset:0;border-radius:0}

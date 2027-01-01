@@ -6,11 +6,15 @@ function render() {
   const m = VIEW.id && M(VIEW.id);
   if (VIEW.name === 'memo' && m) renderMemo(m);
   else if (VIEW.name === 'transcript' && m) renderTranscript(m);
+  else if (VIEW.name === 'wordHome') renderWordHome();
+  else if (VIEW.name === 'word') { wdCollect(); renderEditor(); }
+  else if (VIEW.name === 'pdf') renderPdfHome();
   else renderHome();
 }
 const pc = m => { const t = totalUnits(m); return t ? Math.round((m.cursor || 0) / t * 100) : 0; };
 function renderHome() {
   VIEW = { name: 'home', id: null };
+  if (FOLDER && !folders().includes(FOLDER)) FOLDER = '';
   const list = MEMOS.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const totP = MEMOS.reduce((s, m) => s + m.pages.length, 0);
   $('#app').innerHTML = `<div class="top"><div class="grow"><h1>صانع المذكّرات الملوّنة</h1><div class="sub">كتب · دروس صوتية ومرئية · مقالات · وورد — بقوّة Gemini</div></div><button class="icon-btn" data-act="settings" aria-label="الإعدادات">⚙️</button></div>
@@ -24,9 +28,18 @@ function renderHome() {
     <button class="add" data-act="newFile" data-k="images"><span class="ai">📸</span><span><b>صور صفحات</b><small>كتاب أو كرّاس بخط اليد</small></span></button>
     <button class="add wide" data-act="newFile" data-k="paste"><span class="ai">✍️</span><span><b>الصق نصًّا</b><small>مقال، تفريغ درس، ملاحظات…</small></span></button>
   </div>
+  <div class="section-h">الورشة</div>
+  <div class="add-grid">
+    <button class="add wide" data-act="wordHome"><span class="ai">📘</span><span><b>ورشة وورد والكتب</b><small>تعديل · تنسيق · دمج · تقسيم · تلخيص</small></span></button>
+    <button class="add" data-act="pdfHome"><span class="ai">📕</span><span><b>أدوات PDF</b><small>دمج · تقسيم · ترقيم</small></span></button>
+    <button class="add" data-act="backup"><span class="ai">💾</span><span><b>نسخة احتياطية</b><small>احفظ عملك كلّه</small></span></button>
+  </div>
+  <input type="file" id="bkIn" class="hidden" accept=".json,application/json">
+  <button class="btn block sm" data-act="restore" style="margin-top:8px">↩️ استعادة من نسخة احتياطية</button>
   ${list.length ? `<div class="section-h">مذكّراتي <small>${AR(list.length)}</small></div>
+  ${folders().length ? `<div class="chips" style="margin-bottom:10px">${[''].concat(folders()).map(f => `<button class="${FOLDER === f ? 'on' : ''}" data-act="folder" data-v="${esc(f)}">${f ? '📁 ' + esc(f) : 'الكل'}</button>`).join('')}</div>` : ''}
   <label class="fld search"><input id="q" type="search" placeholder="🔍 ابحث في كل مذكّراتك…" data-in="search"></label><div id="sres"></div>
-  ${list.map(m => { const k = KINDS[m.kind] || KINDS.pdf, p = pc(m); return `<div class="bk" data-act="open" data-id="${m.id}"><div class="cv" style="background:${k.color}">${k.icon}</div><div class="mn"><div class="tt">${esc(m.title)}</div><div class="mt">${k.label} · ${AR(m.pages.length)} صفحة · ${DENS[m.density].label}${m.quiz ? ' · 🧠' : ''}${m.transcript && m.transcript.length ? ' · 📝' : ''}</div><div class="bar"><i style="width:${m.kind === 'web' ? (m.pages.length ? 100 : 0) : p}%"></i></div></div></div>`; }).join('')}`
+  ${list.filter(m => !FOLDER || m.folder === FOLDER).map(m => { const k = KINDS[m.kind] || KINDS.pdf, p = pc(m); return `<div class="bk" data-act="open" data-id="${m.id}"><div class="cv" style="background:${k.color}">${k.icon}</div><div class="mn"><div class="tt">${esc(m.title)}</div><div class="mt">${k.label} · ${AR(m.pages.length)} صفحة · ${DENS[m.density].label}${m.quiz ? ' · 🧠' : ''}${m.transcript && m.transcript.length ? ' · 📝' : ''}</div><div class="bar"><i style="width:${m.kind === 'web' ? (m.pages.length ? 100 : 0) : p}%"></i></div></div></div>`; }).join('')}`
   : `<div class="card hint" style="text-align:center;margin-top:16px">لا توجد مذكّرات بعد. ابدأ من أحد الأزرار في الأعلى ✨</div>`}`;
 }
 function doSearch(q) {
@@ -96,12 +109,13 @@ function memoForm(k, m) {
     <div class="two"><label class="fld"><span>المؤلف أو الشيخ</span><input id="fAuthor" value="${esc(m.author || '')}"></label>
     <label class="fld"><span>الشعار (كلمة أو كلمتان)</span><input id="fShort" value="${esc(m.short || '')}" placeholder="مثل: أشراط الساعة"></label></div>
     <label class="fld"><span>سطر تحت العنوان في الغلاف (اختياري)</span><input id="fSub" value="${esc(m.subtitle || '')}"></label>
+    <div class="set-row"><div class="lab">نوع المذكّرة</div><div class="seg" id="fStyle">${Object.entries(STYLES).map(([key, v]) => `<button class="${(m.style || 'full') === key ? 'on' : ''}" data-act="pickOne" data-v="${key}">${v.n}</button>`).join('')}</div></div>
     <div class="set-row"><div class="lab">حجم المذكّرة</div><div class="seg" id="fDens">${Object.entries(DENS).map(([key, v]) => `<button class="${d === key ? 'on' : ''}" data-act="pickOne" data-v="${key}">${v.label}</button>`).join('')}</div>
     <p class="hint">${m.id ? `المختصرة صفحة لكل ${AR(DENS.short[cls])} ${cls === 'timed' ? 'دقائق' : 'صفحات'}، والموسّعة صفحة لكل ${AR(DENS.long[cls])}.` : 'مختصرة: رؤوس المسائل · متوسطة: متوازنة · موسّعة: تفصيل كامل يصلح للتدريس.'}</p></div>
     <label class="fld"><span>ملاحظات للذكاء الاصطناعي (اختياري)</span><textarea id="fNote" rows="2" placeholder="مثل: ركّز على الأدلة والترجيح، واذكر قول المالكية">${esc(m.note || '')}</textarea></label>
     <div class="sheet-actions"><button class="btn primary" data-act="saveMemo" data-k="${k}" data-id="${m.id || ''}">${m.id ? 'حفظ' : 'إنشاء المذكّرة'}</button><button class="btn" data-act="closeSheet">إلغاء</button></div>`);
 }
-const formVals = () => ({ title: $('#fTitle').value.trim(), author: $('#fAuthor').value.trim(), short: $('#fShort').value.trim(), subtitle: $('#fSub').value.trim(), note: $('#fNote').value.trim(), density: ($('#fDens .on') || { dataset: { v: 'mid' } }).dataset.v });
+const formVals = () => ({ title: $('#fTitle').value.trim(), author: $('#fAuthor').value.trim(), short: $('#fShort').value.trim(), subtitle: $('#fSub').value.trim(), note: $('#fNote').value.trim(), density: ($('#fDens .on') || { dataset: { v: 'mid' } }).dataset.v, style: ($('#fStyle .on') || { dataset: { v: 'full' } }).dataset.v });
 function newMemo(kind, v) {
   return Object.assign({ id: uid(), kind, raw: [], pages: [], batches: [], cursor: 0, created: Date.now(), v2: 1, look: clone(ST.look), by: ST.author }, v);
 }
@@ -264,7 +278,7 @@ function designSheet(m) {
   const prev = (d, c) => { const mm = Object.assign({}, m, { look: { d, c }, _li: null, raw: m.raw.length ? m.raw : [sample] }); return pageHTML(mm, sample, 0, 2); };
   const W = Math.min(150, (document.documentElement.clientWidth - 60) / 2), sc = W / 794;
   openSheet(`<h3>🎨 تصميم الصفحات</h3><p class="hint" style="margin-top:-6px">اختر التصميم ثم اللون؛ تتغيّر كل الصفحات فورًا، ويمكنك الرجوع في أي وقت.</p>
-    <div class="dgrid">${DESIGNS.concat(MIXES).map(d => `<button class="dsg ${L.d === d.id ? 'on' : ''}" data-act="pickDesign" data-v="${d.id}"><div class="dpv" style="width:${W}px;height:${Math.round(1123 * sc)}px"><div class="sc" style="transform:scale(${sc})">${prev(d.id === 'mixL' || d.id === 'mixP' ? MIX_SET[DESIGNS.length % MIX_SET.length] : d.id, L.c)}</div>${d.id.startsWith('mix') ? '<span class="mixb">' + d.ic + '</span>' : ''}</div><b>${d.ic} ${d.name}</b></button>`).join('')}</div>
+    <div class="dgrid">${DESIGNS.concat(MIXES).map(d => `<button class="dsg ${L.d === d.id ? 'on' : ''}" data-act="pickDesign" data-v="${d.id}"><div class="dpv" style="width:${W}px;height:${Math.round(1123 * sc)}px"><div class="sc" style="transform:scale(${sc})">${prev(d.id === 'mixL' ? 'zumurrud' : d.id === 'mixP' ? 'mag' : d.id, L.c)}</div>${d.id.startsWith('mix') ? '<span class="mixb">' + d.ic + '</span>' : ''}</div><b>${d.ic} ${d.name}</b></button>`).join('')}</div>
     <div class="set-row"><div class="lab">الألوان</div><div class="pals"><button class="pal ${L.c === 'multi' ? 'on' : ''}" data-act="pickPal" data-v="multi" style="background:conic-gradient(#0f5e4a,#8e1b1b,#123c7a,#4a1f74,#c9a227,#0f5e4a)" title="متعدّدة"></button>${Object.entries(PALS).map(([k, p]) => `<button class="pal ${L.c === k ? 'on' : ''}" data-act="pickPal" data-v="${k}" style="background:linear-gradient(135deg,${p.a} 55%,${p.a2} 55%)" title="${p.name}"></button>`).join('')}</div>
     <p class="hint">${L.c === 'multi' ? 'ألوان متعدّدة: كل درس بلون، وكل صفحة بلون عنوان.' : 'اللون: ' + PALS[L.c].name}</p></div>
     <label class="chk"><input type="checkbox" id="lookDefault"> اجعله التصميم الافتراضي للمذكّرات الجديدة</label>
